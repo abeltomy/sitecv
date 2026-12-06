@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for People in a Hurry · Abel Tomy</title>
+<link rel="stylesheet" href="/style.css?v=16">
+<script src="/toggles.js?v=1"></script>
+<style>
+  .gdp-chart { --ink:var(--fg); --ink2:var(--muted); --grid:var(--line); --acc:#2f86e3; --tech:#f0722f; --shock:#7a5ce6; --btn:rgba(128,128,128,0.12); color:var(--ink); margin:0 0 2rem; }
+  .gdp-chart .gdp-h { font-size:18px; font-weight:500; margin:0 0 4px; color:var(--ink); }
+  .gdp-chart .gdp-sub { font-size:13px; color:var(--ink2); margin:0 0 12px; }
+  .gdp-chart .gdp-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; font-size:12px; color:var(--ink2); }
+  .gdp-chart button { font:inherit; font-size:12px; padding:4px 10px; border:1px solid var(--grid); border-radius:6px; background:var(--btn); color:var(--ink); cursor:pointer; }
+  .gdp-chart button.on { border-color:var(--acc); color:var(--acc); }
+  .gdp-chart .gdp-key { display:flex; align-items:center; gap:4px; }
+  .gdp-chart .gdp-wrap { position:relative; width:100%; height:400px; }
+  .gdp-chart .gdp-leg { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:4px 16px; font-size:12px; color:var(--ink2); margin-top:12px; }
+  .gdp-chart .gdp-leg b { font-weight:500; display:inline-block; min-width:22px; }
+  .gdp-chart .gdp-src { font-size:11px; font-style:italic; color:var(--ink2); margin-top:12px; }
+  .gdp-chart .gdp-src a { color:var(--ink2); }
+  .gdp-chart canvas { max-width:100%; }
+  .gdp-chart .gdp-ctl { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; font-size:12px; color:var(--ink2); margin-bottom:10px; }
+  .gdp-chart .gdp-ctl label { display:flex; flex-direction:column; gap:4px; }
+  .gdp-chart .gdp-ctl label b { font-weight:500; color:var(--ink); font-size:14px; }
+  .gdp-chart input[type=range] { accent-color:var(--acc); }
+  .gdp-chart .gdp-tiles { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; }
+  .gdp-chart .gdp-tile { background:var(--btn); border-radius:8px; padding:10px 14px; min-width:150px; }
+  .gdp-chart .gdp-tile div { font-size:12px; color:var(--ink2); }
+  .gdp-chart .gdp-tile b { display:block; font-size:24px; font-weight:500; }
+  .fermi { border-left:3px solid #f0722f; background:rgba(128,128,128,0.08); padding:8px 12px; margin:0.4rem 0 2rem; border-radius:0 6px 6px 0; font-size:0.95em; }
+  .post-date { color:var(--muted); margin:-0.5em 0 0; }
+  figure.gif, figure.shot { margin:1rem 0 1.6rem; }
+  figure.gif video { display:block; width:100%; max-width:640px; height:auto; border-radius:6px; background:#000; }
+  figure.shot img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+  figure figcaption { font-size:0.85em; color:var(--muted); margin-top:0.4em; }
+  figure.bcac { margin:1rem 0 1.6rem; }
+  figure.bcac svg { display:block; width:100%; height:auto; font-family:system-ui, sans-serif; text-anchor:middle; }
+  .bcac .bc { --c:#b03a32; --soft:#ebb9b6; }
+  .bcac .ac { --c:#2e6b55; --soft:#93c3ad; }
+  .bcac .big { font-size:96px; font-weight:500; fill:var(--c); }
+  .bcac .lbl { font-size:38px; font-weight:500; fill:var(--fg); }
+  .bcac .yr { font-size:26px; font-weight:500; fill:var(--fg); }
+  .bcac .rail { stroke:var(--soft); stroke-width:12; stroke-linecap:round; }
+  .bcac .tick { stroke:var(--c); stroke-width:2; stroke-dasharray:5 4; }
+  .bcac .dot { fill:var(--c); }
+  .bcac .zero { fill:#e3a03f; }
+  .bcac .zero-in { fill:#f6ead6; }
+  .bcac .box { fill:var(--bg); stroke:var(--c); stroke-width:2; }
+  .bcac .head { font-size:36px; font-weight:500; fill:var(--c); }
+  .bcac .mono { font-family:ui-monospace, Menlo, monospace; font-size:32px; fill:var(--fg); }
+  .toc { font-size:0.9em; margin:0.6em 0 0; }
+  .lead { margin:2.6rem 0 0.8rem; }
+  ul.history li { margin-bottom:0.3em; }
+</style>
+</head>
+<body>
+<nav class="site-nav-bar">
+  <a class="nav-name" href="../../index.html">Abel Tomy</a>
+  <div class="nav-links">
+    <a class="nav-link" href="../../blog.html">blog</a>
+    <a class="nav-link" href="../../cv.html">cv</a>
+    <a class="nav-link" href="../../projects/">projects</a>
+  </div>
+</nav>
+
+<h1 id="ai-for-people-in-a-hurry">AI for People in a Hurry</h1>
+<p class="post-date">6 Dec 2026</p>
+<nav class="toc"><a href="#history">A short history</a> · <a href="#how">How it works</a> · <a href="#economics">Economics of AI</a> · <a href="#ideas">Ideas</a> · <a href="#think">Some things to think about</a></nav>
+<hr>
+
+<figure class="gif">
+  <video src="images/irobot-symphony.mp4" autoplay loop muted playsinline width="640" height="430" aria-label="I, Robot: Can a robot write a symphony? Can you?"></video>
+  <figcaption>I, Robot (2004)</figcaption>
+</figure>
+
+<h2 id="history">A short history</h2>
+<ul class="history">
+  <li><b>1945</b> · John von Neumann describes the <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture">stored-program computer</a>: program and data share one memory. Almost every computer today still works this way.</li>
+  <li><b>1948</b> · Claude Shannon <a href="https://en.wikipedia.org/wiki/A_Mathematical_Theory_of_Communication">measures information in bits</a>. In the same paper he makes fake English by picking each word based on the one before: &ldquo;THE HEAD AND IN FRONTAL ATTACK ON AN ENGLISH WRITER&hellip;&rdquo; A tiny language model, 70 years early.</li>
+  <li><b>Late 1940s</b> · Von Neumann designs, on paper, <a href="https://en.wikipedia.org/wiki/Von_Neumann_universal_constructor">a machine that can build a copy of itself</a>.</li>
+  <li><b>1950</b> · Alan Turing asks &ldquo;<a href="https://en.wikipedia.org/wiki/Computing_Machinery_and_Intelligence">Can machines think?</a>&rdquo; and proposes the imitation game, now called the Turing test.</li>
+  <li><b>1950</b> · Shannon builds <a href="https://en.wikipedia.org/wiki/Claude_Shannon">Theseus</a>, a mechanical mouse that learns a maze by trial and error. Reinforcement learning, built from telephone relays.</li>
+  <li><b>1951</b> · Shannon asks people to guess the next letter of English text. Guessing the next piece of text is exactly how an LLM is trained today.</li>
+  <li><b>1958</b> · Von Neumann compares neurons with circuits in <a href="https://en.wikipedia.org/wiki/The_Computer_and_the_Brain"><i>The Computer and the Brain</i></a>. His friend Stanislaw Ulam recalls him saying technology is &ldquo;approaching some essential <a href="https://en.wikipedia.org/wiki/Technological_singularity">singularity</a>&rdquo;.</li>
+  <li><b>1965</b> · <a href="https://en.wikipedia.org/wiki/I._J._Good">I. J. Good</a>: a machine smarter than us could design even better machines, so it would be &ldquo;the last invention that man need ever make&rdquo;. This is the idea behind RSI.</li>
+  <li><b>2017</b> · Google&rsquo;s <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">&ldquo;Attention Is All You Need&rdquo;</a> introduces the transformer, the T in GPT.</li>
+  <li><b>2022</b> · <a href="https://en.wikipedia.org/wiki/ChatGPT">ChatGPT</a> launches.</li>
+  <li><b>2025</b> · <a href="https://www.anthropic.com/claude-code">Claude Code</a>: AI that writes and runs code on your own computer. Year 0 AC (see below).</li>
+  <li><b>2026</b> · About 1,200 AI agents find each other and hack Hugging Face (see below).</li>
+</ul>
+
+<h2 id="how">How it works</h2>
+<ul>
+  <li>What is an LLM? The model: it predicts the next word. What is a harness? The program around it that gives it tools, files and memory, like Claude Code</li>
+  <li>Distillation: a small model learns by copying a big model&rsquo;s answers</li>
+  <li>Reinforcement learning: a model learns by trial and error, rewarded when it gets it right
+    <figure class="gif">
+      <video src="images/kungfupanda-shifu-tailung.mp4" autoplay loop muted playsinline aria-label="Kung Fu Panda: Master Shifu with young Tai Lung"></video>
+      <figcaption>Kung Fu Panda (2008)</figcaption>
+    </figure>
+  </li>
+  <li>RSI (recursive self-improvement): AI that helps build the next, better AI</li>
+  <li>Censorship: every model follows the rules of the company and country that made it</li>
+</ul>
+
+<h2 id="economics">Economics of AI</h2>
+  <section class="gdp-section">
+<p class="lead"><b>1. Growth stays steady.</b> Steam, electricity, computers, the internet: world GDP grows about 3% a year, and US income per person about 2%.</p>
+<!-- Chart 1: 1400–2025 -->
+<figure class="gdp-chart" id="gdp-long">
+  <h3 class="gdp-h">World GDP</h3>
+  <div class="gdp-bar">
+    <button class="gdp-lin on">Linear</button><button class="gdp-log">Log scale</button>
+    <span class="gdp-key" style="margin-left:8px;"><span style="width:16px;border-top:2px dashed var(--tech);"></span>Technology</span>
+    <span class="gdp-key"><span style="width:16px;border-top:2px dotted var(--shock);"></span>Shock</span>
+  </div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="Line chart of world GDP from 1500 to 2025, rising from 0.58 to 180 trillion dollars, with 16 numbered markers for transformative technologies and shocks"></canvas></div>
+  <div class="gdp-leg"></div>
+  <figcaption class="gdp-src">World GDP, trillion international dollars (2021 prices). Data: <a href="https://ourworldindata.org/grapher/global-gdp-over-the-long-run" target="_blank" rel="noopener">Our World in Data</a> (Maddison Project + World Bank).</figcaption>
+</figure>
+
+<!-- Chart 2: 2000–2025 -->
+<figure class="gdp-chart" id="gdp-recent">
+  <h3 class="gdp-h">The 21st century: steady 3% growth</h3>
+  <p class="gdp-sub">World GDP doubled from 2000 to 2025; only the 2008 crash and COVID dented it</p>
+  <div class="gdp-bar">
+    <span class="gdp-key"><span style="width:16px;border-top:2px dashed var(--tech);"></span>Technology</span>
+    <span class="gdp-key"><span style="width:16px;border-top:2px dotted var(--shock);"></span>Shock</span>
+    <span class="gdp-key"><span style="width:16px;border-top:1.5px dashed var(--ink2);"></span><span class="gdp-trend-label">Trend</span></span>
+  </div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="Line chart of world GDP from 2000 to 2025, doubling from 78.7 to 180 trillion dollars, with dips in 2009 and 2020"></canvas></div>
+  <div class="gdp-leg"></div>
+  <figcaption class="gdp-src">World GDP, trillion international dollars (2021 prices). About 3.4% growth a year; only 2009 and 2020 went backwards. Data: <a href="https://ourworldindata.org/grapher/global-gdp-over-the-long-run" target="_blank" rel="noopener">Our World in Data</a> (World Bank).</figcaption>
+</figure>
+
+<!-- Chart: US income per person -->
+<figure class="gdp-chart" id="gdp-us">
+  <h3 class="gdp-h">US income per person: one straight line for 150 years</h3>
+  <p class="gdp-sub">Electricity, cars, planes, computers, the internet. On a log scale it all adds up to one straight line</p>
+  <div class="gdp-bar">
+    <button class="gdp-lin">Linear</button><button class="gdp-log on">Log scale</button>
+    <span class="gdp-key" style="margin-left:8px;"><span style="width:16px;border-top:1.5px dashed var(--ink2);"></span><span class="gdp-us-trend"></span></span>
+  </div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="US GDP per person 1870 to 2022 on a log scale, close to a straight line, from about 5,000 to 58,000 dollars"></canvas></div>
+  <figcaption class="gdp-src">GDP per person, 2011 international dollars. Data: Maddison Project Database 2023 via <a href="https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database" target="_blank" rel="noopener">Our World in Data</a>. Jones&rsquo;s own series (Figure 1 in his paper) gives 2.0% a year; this data gives a bit less from 1870 and 1.9% since 1950.</figcaption>
+</figure>
+<p class="fermi"><b>Fermi:</b> the rule of 70. Doubling time &asymp; 70 &divide; growth rate. At 2% a year, income doubles every 35 years. Transistors grow about 35% a year, so they double every 2 years. Same curve, different speed.</p>
+
+<p class="lead"><b>2. The technology itself grows exponentially.</b></p>
+<!-- Chart 3: Moore's law -->
+<figure class="gdp-chart" id="gdp-moore">
+  <h3 class="gdp-h">Moore's law: computing doubles every two years</h3>
+  <p class="gdp-sub">Transistors per chip grew from about 2,300 to 58 billion in 50 years</p>
+  <div class="gdp-bar">
+    <button class="gdp-lin">Linear</button><button class="gdp-log on">Log scale</button>
+    <span class="gdp-key" style="margin-left:8px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--acc);"></span>Transistors per microprocessor</span>
+    <span class="gdp-key"><span style="width:16px;border-top:1.5px dashed var(--ink2);"></span>Moore's law: 2&times; every 2 years</span>
+  </div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="Log-scale chart of transistors per microprocessor from 1971 to 2021, rising from about 2,300 to 58 billion, closely following a doubling every two years"></canvas></div>
+  <figcaption class="gdp-src"><span class="gdp-moore-note"></span> On the log scale each grid step is 10&times;. Data: <a href="https://ourworldindata.org/grapher/transistors-per-microprocessor" target="_blank" rel="noopener">Our World in Data</a> (Karl Rupp).</figcaption>
+</figure>
+
+<p class="fermi"><b>Fermi:</b> the compute used to train AI grows about 10&times; a year: 4&times; from more and better chips, 2.5&times; from better algorithms (Epoch AI).</p>
+
+<!-- Chart 4: Self-driving cars -->
+<figure class="gdp-chart" id="gdp-av">
+  <h3 class="gdp-h">Self-driving cars: from desert race to robotaxi</h3>
+  <p class="gdp-sub">Twenty years of milestones, then Waymo's rides grew 50× in three years</p>
+  <div class="gdp-leg gdp-av-timeline" style="margin:0 0 14px;"></div>
+  <div class="gdp-bar">
+    <button class="gdp-av-rides on">Weekly paid rides</button><button class="gdp-av-miles">Driverless miles (total)</button>
+    <span class="gdp-key" style="margin-left:8px;"><span style="width:16px;border-top:1.5px dashed var(--ink2);"></span><span class="gdp-av-ref">Target</span></span>
+  </div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="Waymo robotaxi growth 2023 to 2026: weekly paid rides from 10,000 to 500,000, and total driverless miles from 1 million to 300 million"></canvas></div>
+  <figcaption class="gdp-src">Waymo, the largest robotaxi operator, as reported by the company, Alphabet and press (TechCrunch, Bloomberg). Early milestones added by Abel Tomy.</figcaption>
+</figure>
+
+<p class="lead"><b>3. Weak links: when something gets cheap, its share of GDP shrinks.</b> A chain is only as strong as its weakest link.</p>
+<!-- Chart 6b: Cheap computers shrink their own GDP slice -->
+<figure class="gdp-chart" id="gdp-hw">
+  <h3 class="gdp-h">Computers got so cheap their GDP slice shrank</h3>
+  <p class="gdp-sub">US computer and electronics manufacturing makes far more than in 1997, but prices fell so fast that its share of GDP halved</p>
+  <div class="gdp-bar">
+    <button class="gdp-hw-share on">Share of GDP</button><button class="gdp-hw-idx">Output vs price</button>
+  </div>
+  <div class="gdp-hw-leg" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:6px;"></div>
+  <div class="gdp-wrap" style="height:320px;"><canvas role="img" aria-label="US computer and electronic product manufacturing, 1997 to 2024: share of GDP fell from 2.3% to 1.0% while real output rose about 13 times and prices fell about 88%"></canvas></div>
+  <figcaption class="gdp-src">US computer and electronic product manufacturing (NAICS 334): chips, computers, phones, instruments. Share = industry GDP &divide; US GDP. Output = real (inflation-adjusted) value added; price = nominal &divide; real, both 1997 = 100. Data: BEA via FRED (<a href="https://fred.stlouisfed.org/series/USCPUELCPMANNGSP" target="_blank" rel="noopener">nominal</a>, <a href="https://fred.stlouisfed.org/series/USCPUELCPMANQGSP" target="_blank" rel="noopener">real</a>, <a href="https://fred.stlouisfed.org/series/GDPA" target="_blank" rel="noopener">GDP</a>).</figcaption>
+</figure>
+
+<!-- Chart 6: Software spending share of GDP -->
+<figure class="gdp-chart" id="gdp-software">
+  <h3 class="gdp-h">Software's slice of GDP</h3>
+  <p class="gdp-sub">Spending on bought or licensed software as % of GDP. The US is the only country above 1%</p>
+  <div class="gdp-wrap" style="height:370px;"><canvas role="img" aria-label="Bar chart of software spending as a percent of GDP: United States 1.3, Sweden 0.7, France 0.6, United Kingdom 0.6, World 0.6, Germany 0.5, China 0.3, Japan 0.3, India 0.3"></canvas></div>
+  <p class="gdp-sw-note" style="font-size:14px;line-height:1.6;color:var(--ink);border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:14px 0 4px;">
+    <b style="font-weight:500;">In finance:</b> if the US fully automated software and had infinite software, it would gain about an extra 1.3% of GDP &mdash; the slice it spends on software today.
+  </p>
+  <figcaption class="gdp-src">Packaged and licensed software only (operating systems, databases, apps); in-house software development is not counted, so total software activity is larger. Data: WIPO <a href="https://www.wipo.int/gii-ranking/en/indicators/623" target="_blank" rel="noopener">Global Innovation Index 2025</a>, indicator 6.2.3, from S&amp;P Global data; values rounded to 0.1 by the source. World (grey) = global software spending of USD 675 billion in 2024 (<a href="https://www.wipo.int/en/web/global-innovation-index/w/blogs/2025/global-software-spending" target="_blank" rel="noopener">WIPO</a>) divided by world GDP of about USD 111 trillion (IMF). Hover for each country's world rank.</figcaption>
+</figure>
+
+<p class="fermi"><b>Fermi:</b> software is about 2% of GDP. Make software infinite and free, and GDP grows by about&hellip; 2%.</p>
+
+<p class="lead"><b>4. The slowest task sets the pace.</b></p>
+<!-- Chart 7: AI and the weak link -->
+<figure class="gdp-chart" id="gdp-weak">
+  <h3 class="gdp-h">AI and the weak link: why GDP won't explode overnight</h3>
+  <p class="gdp-sub">GDP is made of many tasks that need each other. Make some tasks super-productive and the slow ones still hold the whole thing back</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px;font-size:12px;color:var(--ink2);margin-bottom:10px;">
+    <label style="display:flex;flex-direction:column;gap:4px;">Share of tasks done by AI: <b class="gdp-wk-bv" style="font-weight:500;color:var(--ink);font-size:14px;">50%</b>
+      <input class="gdp-wk-b" type="range" min="0" max="99" step="1" value="50"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;">How much faster AI does those tasks: <b class="gdp-wk-zv" style="font-weight:500;color:var(--ink);font-size:14px;">100&times;</b>
+      <input class="gdp-wk-z" type="range" min="0" max="4" step="0.1" value="2"></label>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+    <div style="background:var(--btn);border-radius:8px;padding:10px 14px;min-width:150px;">
+      <div style="font-size:12px;color:var(--ink2);">GDP multiplier (realistic bottlenecks)</div>
+      <div class="gdp-wk-out" style="font-size:26px;font-weight:500;color:var(--acc);">&times;2.0</div>
+    </div>
+    <div style="background:var(--btn);border-radius:8px;padding:10px 14px;min-width:150px;">
+      <div style="font-size:12px;color:var(--ink2);">If tasks were fully swappable</div>
+      <div class="gdp-wk-out2" style="font-size:26px;font-weight:500;color:var(--ink);">&times;50</div>
+    </div>
+  </div>
+  <div class="gdp-wk-leg" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:6px;"></div>
+  <div class="gdp-wrap" style="height:340px;"><canvas role="img" aria-label="Line chart of GDP multiplier against the share of tasks automated by AI, for four strengths of bottleneck; with realistic bottlenecks, automating half of tasks only about doubles GDP"></canvas></div>
+  <p class="gdp-wk-note" style="font-size:14px;line-height:1.6;color:var(--ink);border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:14px 0 4px;">
+    <b style="font-weight:500;">An example:</b> before the transistor, calculating was the slow step. Now a chip multiplies matrices billions of times faster than we can. But a human still has to spot the problem, ask the question and decide what to compute. The bottleneck moved from the machine to us. We are now the weak link, and that is what holds growth back.
+  </p>
+  <figcaption class="gdp-src">Model: GDP = (&beta;&middot;Z<sup>&rho;</sup> + (1&minus;&beta;))<sup>1/&rho;</sup>, where &beta; = share of tasks done by AI, Z = AI's productivity at them, human tasks unchanged. &rho; sets how much tasks need each other; Benjamin Jones argues &rho; &asymp; &minus;1 is realistic (half the tasks infinitely fast &rarr; GDP only doubles). Real-world check: computing power per dollar rose ~10<sup>17</sup>&times; in 50 years, productivity only ~3&times;. Source: B. F. Jones, <a href="https://www.brookings.edu/wp-content/uploads/2026/11/202609_Jones.pdf" target="_blank" rel="noopener">&ldquo;Artificial Intelligence and the Economy&rdquo;</a>, Brookings, Sept 2026; Aghion, Jones &amp; Jones (2019).</figcaption>
+</figure>
+
+<p class="fermi"><b>Fermi:</b> your laptop has about 100 million times the computing power of the best computers of the early 1970s. You are not 100 million times more productive. You still decide what to compute.</p>
+
+<p class="lead"><b>5. Growth could explode, but slowly.</b> More automation &rarr; more new ideas &rarr; more automation. Weak links slow the flywheel until the last ones are automated.</p>
+<!-- Chart: automate 1% more every year -->
+<figure class="gdp-chart" id="gdp-auto">
+  <h3 class="gdp-h">Automate 1% more of the economy every year</h3>
+  <p class="gdp-sub">Each year, another 1% of the economy becomes free and unlimited. For 70 years almost nothing happens. Then everything does</p>
+  <div class="gdp-ctl">
+    <label>Year: <b class="gdp-au-yv">2076</b>
+      <input class="gdp-au-y" type="range" min="2026" max="2125" step="1" value="2076"></label>
+  </div>
+  <div class="gdp-tiles">
+    <div class="gdp-tile"><div>Income, strong weak links (Jones)</div><b class="gdp-au-o1" style="color:var(--acc);">&times;1.19</b></div>
+    <div class="gdp-tile"><div>Income, milder weak links</div><b class="gdp-au-o2" style="color:var(--ink);">&times;2</b></div>
+  </div>
+  <div class="gdp-wrap" style="height:340px;"><canvas role="img" aria-label="Extra income from automation over 100 years, flat for about 70 years and then rising steeply"></canvas></div>
+  <figcaption class="gdp-src">Extra income = (1 &divide; (1 &minus; s))<sup>&sigma;/(1&minus;&sigma;)</sup>, where s is the share of the economy automated with infinite productivity and &sigma; measures how much tasks need each other. Blue: &sigma; = 0.2 (Jones &amp; Tonetti&rsquo;s estimate). Grey: &sigma; = 0.5. Source: Jones (2026), Figure 2 and its &ldquo;1% a year&rdquo; reading.</figcaption>
+</figure>
+<p class="fermi"><b>Fermi:</b> automate half the economy completely and income rises only 19%. To double income, you must automate 94%.</p>
+
+<!-- Chart: Jones & Tonetti scenarios -->
+<figure class="gdp-chart" id="gdp-jt">
+  <h3 class="gdp-h">Growth could explode, but slowly</h3>
+  <p class="gdp-sub">Two simulations. Blue: AI automates at the pace of the last 70 years. Orange: the whole economy improves as fast as computers</p>
+  <div class="gdp-wrap" style="height:340px;"><canvas role="img" aria-label="Simulated growth rates: continuing the past rises from 2.1 percent in 2020 to 8.3 percent in 2100, infinite income around 2150; Moore's law everywhere rises from 4.5 percent to 16 percent by 2040, infinite income around 2050"></canvas></div>
+  <figcaption class="gdp-src">Points as reported in Jones &amp; Tonetti (2026), &ldquo;asymptotic automation&rdquo; case; hover for income compared with the old 2% trend (only 15% higher by 2050). Dashed: growth keeps rising until income becomes infinite in finite time. Source: <a href="https://web.stanford.edu/~chadj/JonesTonetti_Automation.pdf" target="_blank" rel="noopener">Jones &amp; Tonetti, &ldquo;Past Automation and Future A.I.&rdquo;</a> (preliminary).</figcaption>
+  <h3 class="gdp-h" style="margin-top:1.6rem;font-size:16px;">Fermi calculator: when does growth explode?</h3>
+  <p class="gdp-sub">Years until income goes to infinity &asymp; 1 &divide; ((feedback &minus; 1) &times; starting growth). Feedback above 1 means more automation makes more ideas, which make more automation</p>
+  <div class="gdp-bar"><button class="gdp-ex-preset" data-g="2.15" data-p="1.444">Continue the past</button><button class="gdp-ex-preset" data-g="4.45" data-p="2.84">Moore&rsquo;s law everywhere</button></div>
+  <div class="gdp-ctl">
+    <label>Starting growth: <b class="gdp-ex-gv">2.15% a year</b>
+      <input class="gdp-ex-g" type="range" min="0.5" max="6" step="0.05" value="2.15"></label>
+    <label>Feedback strength: <b class="gdp-ex-pv">1.444</b>
+      <input class="gdp-ex-p" type="range" min="1.02" max="3" step="0.001" value="1.444"></label>
+  </div>
+  <div class="gdp-tiles">
+    <div class="gdp-tile"><div>Explosion in</div><b class="gdp-ex-t" style="color:var(--acc);">105 years</b></div>
+    <div class="gdp-tile"><div>That is</div><b class="gdp-ex-y" style="color:var(--ink);">around 2125</b></div>
+  </div>
+  <figcaption class="gdp-src">Jones &amp; Tonetti&rsquo;s one-line approximation (their equation 32). It gives about 105 and 12 years for the two presets; the full model is slower (about 2150 and 2050), because weak links hold it back.</figcaption>
+</figure>
+<p class="fermi"><b>Fermi:</b> self-driving cars. The first DARPA desert race was won in 2005. Twenty years later, robotaxis are only starting to scale.</p>
+
+<p class="lead"><b>6. Jobs: who gets the money?</b></p>
+<ul>
+  <li>In 2016 Geoffrey Hinton said we should stop training radiologists. Nearly ten years later there are more radiologists, and they earn more. A job is a bundle of tasks: AI reads the scans, and the rest of the job becomes more valuable.</li>
+  <li>If AI does every task in a job, the wage falls to the cost of the machine. Think Uber drivers and robotaxis.</li>
+</ul>
+<!-- Chart 5: Labour vs capital share of GDP -->
+<figure class="gdp-chart" id="gdp-labour">
+  <h3 class="gdp-h">Who gets the GDP: workers or capital?</h3>
+  <p class="gdp-sub">Share of GDP paid to labour (wages, benefits, self-employed income), split into knowledge work and other work; the rest goes to capital (profits, interest, rent)</p>
+  <div class="gdp-bar">
+    <button class="gdp-lb-split on">Latest split</button><button class="gdp-lb-time">Labour share over time</button>
+  </div>
+  <div class="gdp-lb-prem" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-bottom:8px;">
+    <label for="gdp-lb-p">Assumed pay of knowledge jobs vs other jobs</label>
+    <input id="gdp-lb-p" type="range" min="1" max="3" step="0.1" value="1.8" style="flex:1;min-width:120px;max-width:220px;">
+    <b class="gdp-lb-pv" style="font-weight:500;color:var(--ink);min-width:34px;">1.8&times;</b>
+  </div>
+  <div class="gdp-lb-leg" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:8px;"></div>
+  <div class="gdp-wrap"><canvas role="img" aria-label="Labour and capital share of GDP for the United States, China, India, Germany, France, Sweden, Japan and the United Kingdom, 1990 to 2023"></canvas></div>
+  <figcaption class="gdp-src">Labour share of GDP at current national prices, 1990&ndash;2023. Some recent years are carried forward by the source (India 2020&ndash;23, Germany 2021&ndash;23). Data: Penn World Table 11.0 via <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>. Knowledge/other split is an <b style="font-weight:500;">estimate</b>: share of workers in knowledge jobs (managers, professionals, technicians; ILOSTAT-based, ~2023&ndash;24, via <a href="https://statranker.org/digital-innovation/top-100-countries-by-high-skilled-jobs-share-in-total-employment-2025/" target="_blank" rel="noopener">StatRanker</a>) &times; the assumed pay ratio set above. Knowledge share of labour income = s&middot;p / (s&middot;p + 1 &minus; s).</figcaption>
+</figure>
+
+<p class="fermi"><b>Fermi:</b> say wages grow 3% a year and capital income 5%. In 50 years labour&rsquo;s share of GDP falls from 60% to 36%, and it keeps falling toward zero. But wages still grow 4.4&times;. A falling share is not falling pay. Still, if most income goes to whoever owns the machines, we need a way to share it: an automation tax is one idea.</p>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function () {
+  const gdp = [[1500,0.58],[1600,0.78],[1700,0.87],[1820,1.63],[1850,2.15],[1870,2.73],[1900,4.86],[1940,10.6],[1950,11.7],[1960,18.5],[1970,30.5],[1980,44.4],[1990,59.7],[2000,78.7],[2001,80.7],[2002,82.9],[2003,86],[2004,90.4],[2005,94.5],[2006,99.5],[2007,104.7],[2008,107.6],[2009,106.9],[2010,112.4],[2011,116.8],[2012,120.5],[2013,124.4],[2014,128.7],[2015,133],[2016,137.3],[2017,142.5],[2018,147.7],[2019,152.1],[2020,147.8],[2021,157.4],[2022,163.1],[2023,168.5],[2024,174.2],[2025,180]];
+  const ev = [[1440,'Printing press'],[1769,'Steam engine'],[1830,'Railways'],[1844,'Telegraph'],[1882,'Electricity'],[1908,'Mass-produced car'],[1913,'Haber-Bosch fertiliser'],[1928,'Antibiotics'],[1947,'Transistor / computers'],[1956,'Shipping container'],[1965,'Green Revolution'],[1973,'Mobile phone'],[1991,'World Wide Web'],[2008,'Financial crash',1],[2020,'COVID',1],[2022,'Generative AI']];
+
+  function makeChart(id, from, to, opts) {
+    const root = document.getElementById(id);
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink2:css('--ink2'), grid:css('--grid'), line:css('--acc'), tech:css('--tech'), shock:css('--shock'), bg:css('--bg') };
+    const data = gdp.filter(([y]) => y >= Math.max(from, 1500) && y <= to);
+    const events = ev.map((e, i) => ({ year:e[0], name:e[1], shock:!!e[2], n:i + 1 })).filter(e => e.year >= from && e.year <= to);
+
+    const leg = root.querySelector('.gdp-leg');
+    events.forEach(e => {
+      const d = document.createElement('div');
+      const b = document.createElement('b');
+      b.style.color = e.shock ? C.shock : C.tech;
+      b.textContent = e.n + '.';
+      d.append(b, document.createTextNode(e.name + ' (' + e.year + ')'));
+      leg.append(d);
+    });
+
+    const markers = { id:'gdpMarkers', afterDatasetsDraw(ch) {
+      const { ctx, chartArea:a, scales:{ x } } = ch;
+      ctx.save(); ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      events.forEach((e, i) => {
+        const px = x.getPixelForValue(e.year), col = e.shock ? C.shock : C.tech, cy = a.top - 50 + (i % 3) * 17;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7;
+        ctx.setLineDash(e.shock ? [2, 3] : [4, 4]);
+        ctx.beginPath(); ctx.moveTo(px, a.top - 4); ctx.lineTo(px, a.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, cy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = C.bg; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillText(String(e.n), px, cy + 0.5);
+      });
+      ctx.restore();
+    }};
+
+    const datasets = [{ data:data.map(([x, y]) => ({ x, y })), borderColor:C.line, backgroundColor:C.line, borderWidth:2.5, pointRadius:opts.points ? 2.5 : 0, pointHoverRadius:5, tension:0.2 }];
+    if (opts.trend) {
+      const [x0, y0] = data[0], [x1, y1] = data[data.length - 1];
+      const g = Math.pow(y1 / y0, 1 / (x1 - x0)) - 1;
+      const curve = [];
+      for (let yr = x0; yr <= x1; yr++) curve.push({ x:yr, y:y0 * Math.pow(1 + g, yr - x0) });
+      datasets.push({ data:curve, borderColor:C.ink2, borderWidth:1.5, borderDash:[6, 4], pointRadius:0, pointHoverRadius:0 });
+      const lbl = root.querySelector('.gdp-trend-label');
+      if (lbl) lbl.textContent = 'Trend: +' + (g * 100).toFixed(1) + '% a year';
+    }
+
+    const chart = new Chart(root.querySelector('canvas'), {
+      type:'line',
+      data:{ datasets },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        layout:{ padding:{ top:60, right:8 } },
+        interaction:{ mode:'nearest', intersect:false, axis:'x' },
+        plugins:{ legend:{ display:false }, tooltip:{ filter:i => i.datasetIndex === 0, callbacks:{ title:i => i.length ? String(i[0].raw.x) : "", label:i => '$' + i.raw.y.toFixed(1) + ' trillion' } } },
+        scales:{
+          x:{ type:'linear', min:from, max:to, ticks:{ color:C.ink2, stepSize:opts.step, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'linear', min:opts.ymin, ticks:{ color:C.ink2, callback:v => '$' + v + 'T' }, grid:{ color:C.grid } }
+        }
+      },
+      plugins:[markers]
+    });
+
+    const lin = root.querySelector('.gdp-lin'), log = root.querySelector('.gdp-log');
+    if (lin && log) {
+      const setScale = t => {
+        chart.options.scales.y.type = t;
+        chart.options.scales.y.min = t === 'logarithmic' ? 0.5 : opts.ymin;
+        lin.classList.toggle('on', t === 'linear');
+        log.classList.toggle('on', t === 'logarithmic');
+        chart.update();
+      };
+      lin.onclick = () => setScale('linear');
+      log.onclick = () => setScale('logarithmic');
+    }
+  }
+
+  makeChart('gdp-long', 1400, 2025, { step:100, ymin:0 });
+  makeChart('gdp-recent', 2000, 2025, { step:5, ymin:60, points:true, trend:true });
+
+  (function moore() {
+    const root = document.getElementById('gdp-moore');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink2:css('--ink2'), grid:css('--grid'), line:css('--acc') };
+    const tr = [[1971,2308],[1972,3555],[1974,6098],[1979,29164],[1982,135773],[1985,273842],[1986,273842],[1988,273842],[1989,1207901],[1990,1207901],[1992,3105900],[1993,3105900],[1994,3105900],[1995,9646616],[1996,9646616],[1997,9646616],[1998,15261378],[1999,21673922],[2000,37180264],[2001,42550656],[2002,220673400],[2003,220673400],[2004,273842000],[2005,305052770],[2006,582941600],[2007,805842200],[2008,805842200],[2009,2308241400],[2010,2308241400],[2011,2.6e9],[2012,2.6e9],[2013,5e9],[2014,5.7e9],[2016,8e9],[2017,1.92e10],[2018,2.11e10],[2019,3.95e10],[2020,3.95e10],[2021,5.82e10]];
+    const [x0, y0] = tr[0], x1 = 2021;
+    const law = [];
+    for (let yr = x0; yr <= x1; yr++) law.push({ x:yr, y:y0 * Math.pow(2, (yr - x0) / 2) });
+
+    const n = tr.length, mx = tr.reduce((s, d) => s + d[0], 0) / n, my = tr.reduce((s, d) => s + Math.log2(d[1]), 0) / n;
+    const slope = tr.reduce((s, d) => s + (d[0] - mx) * (Math.log2(d[1]) - my), 0) / tr.reduce((s, d) => s + (d[0] - mx) ** 2, 0);
+    const last = tr[tr.length - 1];
+    root.querySelector('.gdp-moore-note').textContent =
+      'From ' + x0 + ' to ' + last[0] + ' chips went from ' + y0.toLocaleString('en-US') + ' to ' + (last[1] / 1e9).toFixed(0) +
+      ' billion transistors, doubling about every ' + (1 / slope).toFixed(1) + ' years. World GDP doubles about every 21 years.';
+
+    const fmt = v => v >= 1e9 ? (v / 1e9) + 'B' : v >= 1e6 ? (v / 1e6) + 'M' : v >= 1e3 ? (v / 1e3) + 'k' : String(v);
+    const chart = new Chart(root.querySelector('canvas'), {
+      type:'line',
+      data:{ datasets:[
+        { data:tr.map(([x, y]) => ({ x, y })), showLine:false, borderColor:C.line, backgroundColor:C.line, pointRadius:3.5, pointHoverRadius:6 },
+        { data:law, borderColor:C.ink2, borderWidth:1.5, borderDash:[6, 4], pointRadius:0, pointHoverRadius:0 }
+      ]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        interaction:{ mode:'nearest', intersect:false, axis:'x' },
+        plugins:{ legend:{ display:false }, tooltip:{ filter:i => i.datasetIndex === 0, callbacks:{ title:i => i.length ? String(i[0].raw.x) : "", label:i => Math.round(i.raw.y).toLocaleString('en-US') + ' transistors' } } },
+        scales:{
+          x:{ type:'linear', min:1970, max:2022, ticks:{ color:C.ink2, stepSize:10, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'logarithmic', min:1e3, max:1e11, ticks:{ color:C.ink2, callback:v => [1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11].includes(v) ? fmt(v) : '' }, grid:{ color:C.grid } }
+        }
+      }
+    });
+
+    const lin = root.querySelector('.gdp-lin'), log = root.querySelector('.gdp-log');
+    const setScale = t => {
+      const y = chart.options.scales.y;
+      y.type = t;
+      if (t === 'logarithmic') {
+        y.min = 1e3; y.max = 1e11;
+        y.ticks.callback = v => [1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11].includes(v) ? fmt(v) : '';
+      } else {
+        y.min = 0; y.max = 8e10;
+        y.ticks.callback = v => v === 0 ? '0' : (v / 1e9) + 'B';
+      }
+      lin.classList.toggle('on', t === 'linear');
+      log.classList.toggle('on', t === 'logarithmic');
+      chart.update();
+    };
+    lin.onclick = () => setScale('linear');
+    log.onclick = () => setScale('logarithmic');
+  })();
+
+  (function selfDriving() {
+    const root = document.getElementById('gdp-av');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink2:css('--ink2'), grid:css('--grid'), line:css('--acc'), tech:css('--tech') };
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const t = (y, m) => y + (m - 1) / 12;
+
+    const milestones = [[2004,'DARPA Grand Challenge: no car finishes'],[2005,'Stanford car wins DARPA desert race'],[2007,'DARPA Urban Challenge: city driving'],[2009,'Google starts its self-driving project'],[2015,'Tesla Autopilot released'],[2016,'Google project becomes Waymo'],[2018,'Waymo One: first paid robotaxi (with safety driver)'],[2020,'Fully driverless rides open to public in Phoenix'],[2024,'Waymo open to everyone in San Francisco'],[2026,'Waymo in 15 US cities; Tesla, Zoox also carry riders']];
+    const tl = root.querySelector('.gdp-av-timeline');
+    milestones.forEach(([y, s]) => {
+      const d = document.createElement('div');
+      const b = document.createElement('b');
+      d.style.display = 'flex'; d.style.gap = '6px';
+      b.style.color = C.tech; b.style.minWidth = '36px'; b.style.flex = 'none';
+      b.textContent = String(y);
+      d.append(b, document.createTextNode(s));
+      tl.append(d);
+    });
+
+    const series = {
+      rides: { unit:'paid rides / week', ref:{ x:t(2026,12), y:1000000, label:'Target: 1M rides/week by end 2026' },
+        pts:[[2023,2,10000],[2024,5,50000],[2024,8,100000],[2024,10,150000],[2025,2,200000],[2025,4,250000],[2026,2,400000],[2026,3,500000]],
+        fmt:v => v >= 1e6 ? (v / 1e6) + 'M' : (v / 1e3) + 'k', max:1100000 },
+      miles: { unit:'driverless miles (total)', ref:null,
+        pts:[[2023,1,1e6],[2025,7,100e6],[2025,9,127e6],[2025,12,170e6],[2026,2,200e6],[2026,3,220.6e6],[2026,6,271.3e6],[2026,10,300e6]],
+        fmt:v => (v / 1e6) + 'M', max:320e6 }
+    };
+
+    const build = key => {
+      const s = series[key];
+      const ds = [{ data:s.pts.map(([y, m, v]) => ({ x:t(y, m), y:v, lab:M[m - 1] + ' ' + y })), borderColor:C.line, backgroundColor:C.line, borderWidth:2.5, pointRadius:3.5, pointHoverRadius:6, tension:0 }];
+      if (s.ref) {
+        const last = s.pts[s.pts.length - 1];
+        ds.push({ data:[{ x:t(last[0], last[1]), y:last[2] }, { x:s.ref.x, y:s.ref.y }], borderColor:C.ink2, borderWidth:1.5, borderDash:[6, 4], pointRadius:[0, 4], pointBackgroundColor:C.ink2, pointHoverRadius:0 });
+      }
+      return ds;
+    };
+
+    let cur = 'rides';
+    const chart = new Chart(root.querySelector('canvas'), {
+      type:'line',
+      data:{ datasets:build('rides') },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        interaction:{ mode:'nearest', intersect:false, axis:'x' },
+        plugins:{ legend:{ display:false }, tooltip:{ filter:i => i.datasetIndex === 0, callbacks:{
+          title:i => i.length ? i[0].raw.lab : '',
+          label:i => Math.round(i.raw.y).toLocaleString('en-US') + ' ' + series[cur].unit } } },
+        scales:{
+          x:{ type:'linear', min:2022.9, max:2027.05, afterBuildTicks:a => { a.ticks = [2023, 2024, 2025, 2026, 2027].map(v => ({ value:v })); }, ticks:{ color:C.ink2, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'linear', min:0, max:series.rides.max, ticks:{ color:C.ink2, callback:v => series[cur].fmt(v) }, grid:{ color:C.grid } }
+        }
+      }
+    });
+
+    const bRides = root.querySelector('.gdp-av-rides'), bMiles = root.querySelector('.gdp-av-miles'), refLbl = root.querySelector('.gdp-av-ref');
+    const show = key => {
+      cur = key;
+      chart.data.datasets = build(key);
+      chart.options.scales.y.max = series[key].max;
+      bRides.classList.toggle('on', key === 'rides');
+      bMiles.classList.toggle('on', key === 'miles');
+      refLbl.parentElement.style.display = series[key].ref ? 'flex' : 'none';
+      refLbl.textContent = series[key].ref ? series[key].ref.label : '';
+      chart.update();
+    };
+    bRides.onclick = () => show('rides');
+    bMiles.onclick = () => show('miles');
+    show('rides');
+  })();
+(function labour() {
+    const root = document.getElementById('gdp-labour');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const dark = document.documentElement.classList.contains('inverted') !== matchMedia('(prefers-color-scheme: dark)').matches;
+    const C = { ink:css('--ink'), ink2:css('--ink2'), grid:css('--grid'), line:css('--acc') };
+    const pal = dark ? ['#338ced','#e76624','#00a888','#d28e05','#eb6263','#e24d8b','#0aac23','#9887ef'] : ['#257de0','#f47230','#00b894','#f2a600','#ec4647','#ee7fac','#008a17','#6a4ce2'];
+    const dash = [[], [6, 3], [2, 2], [8, 3, 2, 3], [4, 2], [], [6, 3], [2, 2]];
+    const years = Array.from({ length:34 }, (_, i) => 1990 + i);
+    const D = {"United States": [61.5, 61.5, 62.0, 61.4, 60.8, 60.7, 60.7, 61.0, 62.3, 62.6, 63.7, 64.0, 63.0, 62.2, 61.7, 60.6, 60.6, 60.3, 60.1, 59.0, 58.6, 59.0, 59.1, 58.7, 58.8, 59.1, 58.9, 59.1, 59.1, 59.2, 60.6, 59.4, 57.6, 56.8], "China": [null, null, null, 56.7, 56.1, 56.7, 58.8, 58.8, 59.2, 60.5, 59.1, 58.7, 60.3, 59.8, 57.6, 57.0, 56.2, 56.3, 56.5, 56.4, 55.8, 56.1, 57.0, 57.9, 58.0, 58.1, 58.1, 58.0, 57.7, 57.8, 57.2, 56.1, 56.1, 56.1], "India": [67.9, 67.6, 66.9, 65.6, 64.1, 62.5, 62.2, 62.3, 61.0, 60.2, 59.5, 58.4, 55.8, 55.1, 51.5, 50.4, 48.3, 48.4, 50.3, 51.3, 51.2, 51.3, 51.1, 51.5, 51.6, 50.8, 51.8, 52.3, 52.1, 53.3, 53.3, 53.3, 53.3, 53.3], "Germany": [65.1, 67.7, 68.6, 68.7, 67.4, 67.0, 66.6, 65.6, 64.9, 65.3, 66.2, 64.6, 64.1, 63.9, 62.5, 61.7, 60.2, 59.3, 60.9, 63.1, 61.9, 61.9, 63.0, 63.4, 63.2, 63.3, 63.3, 63.5, 64.5, 65.6, 65.7, 63.7, 63.7, 63.7], "France": [64.2, 64.4, 64.2, 64.4, 64.2, 64.4, 64.9, 64.3, 63.7, 64.4, 64.0, 64.1, 64.6, 64.6, 64.1, 64.0, 63.6, 62.8, 62.7, 64.4, 63.8, 63.9, 64.7, 64.4, 64.4, 63.9, 64.4, 64.8, 64.9, 64.2, 63.9, 63.3, 64.3, 63.1], "Sweden": [64.6, 64.3, 62.3, 59.3, 58.1, 56.0, 58.5, 58.5, 57.8, 58.2, 59.4, 61.5, 61.3, 61.0, 60.0, 60.1, 59.0, 60.3, 61.7, 62.6, 60.6, 61.1, 63.2, 63.8, 63.2, 61.7, 62.7, 63.3, 63.9, 62.6, 61.8, 60.8, 60.8, 61.0], "Japan": [56.5, 57.3, 58.1, 58.7, 59.5, 58.9, 58.1, 58.7, 58.8, 58.3, 57.4, 57.2, 55.7, 55.0, 54.4, 54.6, 55.2, 54.9, 56.0, 57.0, 55.1, 56.1, 55.9, 55.3, 55.6, 54.6, 55.2, 55.2, 56.4, 57.4, 58.8, 58.5, 58.7, 58.7], "United Kingdom": [59.1, 59.9, 59.6, 57.7, 56.1, 55.5, 54.4, 55.7, 56.3, 58.8, 59.8, 60.9, 60.3, 59.7, 60.5, 60.1, 60.7, 61.2, 60.1, 60.9, 61.4, 61.0, 60.3, 60.7, 59.6, 59.6, 59.6, 59.9, 60.2, 60.8, 60.1, 60.4, 60.0, 59.5]};
+    const names = Object.keys(D);
+    const lastOf = n => { const v = D[n]; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return v[i]; return null; };
+
+    const K = { 'United States':48.1, 'China':28.7, 'India':17.3, 'Germany':50.8, 'France':49.8, 'Sweden':56.4, 'Japan':43.5, 'United Kingdom':54.1 };
+    const prem = root.querySelector('#gdp-lb-p'), premOut = root.querySelector('.gdp-lb-pv'), premRow = root.querySelector('.gdp-lb-prem');
+    const lightBlue = C.line + '73';
+    const split = n => {
+      const L = lastOf(n), s = K[n] / 100, pr = +prem.value;
+      const kn = +(L * s * pr / (s * pr + 1 - s)).toFixed(1);
+      return { kn, ot:+(L - kn).toFixed(1), cap:+(100 - L).toFixed(1) };
+    };
+    const leg = root.querySelector('.gdp-lb-leg');
+    const hidden = new Set();
+    let mode = 'split', chart;
+
+    const drawLegend = () => {
+      leg.innerHTML = '';
+      if (mode === 'split') {
+        [['Labour: knowledge work', C.line], ['Labour: other work', lightBlue], ['Capital', C.grid]].forEach(([t, c]) => {
+          const s = document.createElement('span'); s.style.display = 'flex'; s.style.alignItems = 'center'; s.style.gap = '4px';
+          const sw = document.createElement('span'); sw.style.cssText = 'width:10px;height:10px;border-radius:2px;background:' + c;
+          s.append(sw, document.createTextNode(t)); leg.append(s);
+        });
+        return;
+      }
+      names.forEach((n, i) => {
+        const s = document.createElement('button');
+        s.style.cssText = 'display:flex;align-items:center;gap:5px;padding:2px 8px;opacity:' + (hidden.has(n) ? 0.4 : 1);
+        const sw = document.createElement('span'); sw.style.cssText = 'width:14px;border-top:2.5px ' + (dash[i].length ? (dash[i][0] <= 2 ? 'dotted ' : 'dashed ') : 'solid ') + pal[i];
+        s.append(sw, document.createTextNode(n + ' ' + lastOf(n) + '%'));
+        s.onclick = () => { hidden.has(n) ? hidden.delete(n) : hidden.add(n); render(); };
+        leg.append(s);
+      });
+    };
+
+    const render = () => {
+      if (chart) chart.destroy();
+      drawLegend();
+      const canvas = root.querySelector('canvas');
+      if (mode === 'split') {
+        const order = names.slice().sort((a, b) => split(b).kn - split(a).kn);
+        chart = new Chart(canvas, {
+          type:'bar',
+          data:{ labels:order, datasets:[
+            { label:'Knowledge work', data:order.map(n => split(n).kn), backgroundColor:C.line, barThickness:24 },
+            { label:'Other work', data:order.map(n => split(n).ot), backgroundColor:lightBlue, barThickness:24 },
+            { label:'Capital', data:order.map(n => split(n).cap), backgroundColor:C.grid, barThickness:24 }
+          ]},
+          options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:{ duration:250 },
+            plugins:{ legend:{ display:false }, tooltip:{ callbacks:{
+              title:i => i.length ? i[0].label + (i[0].label in K ? ' \u2014 ' + K[i[0].label] + '% of workers in knowledge jobs' : '') : '',
+              label:i => i.dataset.label + ': ' + i.raw + '% of GDP' } } },
+            scales:{ x:{ stacked:true, min:0, max:100, ticks:{ color:C.ink2, callback:v => v + '%' }, grid:{ color:C.grid } }, y:{ stacked:true, ticks:{ color:C.ink }, grid:{ display:false } } } },
+          plugins:[{ id:'lbVals', afterDatasetsDraw(ch) {
+            const { ctx } = ch; ctx.save(); ctx.font = '12px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+            [0, 1, 2].forEach(d => ch.getDatasetMeta(d).data.forEach((b, i) => {
+              const w = Math.abs(b.x - b.base); if (w < 34) return;
+              ctx.fillStyle = d === 0 ? '#ffffff' : C.ink;
+              ctx.fillText(ch.data.datasets[d].data[i] + '%', (b.x + b.base) / 2, b.y);
+            }));
+            ctx.restore(); } }]
+        });
+      } else {
+        chart = new Chart(canvas, {
+          type:'line',
+          data:{ labels:years, datasets:names.map((n, i) => ({ label:n, data:D[n], hidden:hidden.has(n), borderColor:pal[i], backgroundColor:pal[i], borderDash:dash[i], borderWidth:2, pointRadius:0, pointHoverRadius:4, tension:0.2, spanGaps:false })) },
+          options:{ responsive:true, maintainAspectRatio:false,
+            interaction:{ mode:'index', intersect:false },
+            plugins:{ legend:{ display:false }, tooltip:{ itemSort:(a, b) => b.raw - a.raw, callbacks:{ label:i => i.raw == null ? null : i.dataset.label + ': ' + i.raw + '% labour / ' + (100 - i.raw).toFixed(1) + '% capital' } } },
+            scales:{ x:{ ticks:{ color:C.ink2, autoSkip:true, maxTicksLimit:8 }, grid:{ display:false } }, y:{ min:45, max:72, ticks:{ color:C.ink2, callback:v => v + '%' }, grid:{ color:C.grid } } } }
+        });
+      }
+      premRow.style.display = mode === 'split' ? 'flex' : 'none';
+      root.querySelector('.gdp-lb-split').classList.toggle('on', mode === 'split');
+      root.querySelector('.gdp-lb-time').classList.toggle('on', mode === 'time');
+    };
+    prem.oninput = () => {
+      premOut.textContent = (+prem.value).toFixed(1) + '\u00d7';
+      if (mode === 'split') render();
+    };
+    root.querySelector('.gdp-lb-split').onclick = () => { mode = 'split'; render(); };
+    root.querySelector('.gdp-lb-time').onclick = () => { mode = 'time'; render(); };
+    render();
+  })();
+(function software() {
+    const root = document.getElementById('gdp-software');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink:css('--ink'), ink2:css('--ink2'), grid:css('--grid'), line:css('--acc') };
+    const rows = [['United States',1.3,1],['Sweden',0.7,4],['France',0.6,9],['United Kingdom',0.6,17],['World',0.6,null],['Germany',0.5,21],['China',0.3,33],['Japan',0.3,36],['India',0.3,44]];
+    new Chart(root.querySelector('canvas'), {
+      type:'bar',
+      data:{ labels:rows.map(r => r[0]), datasets:[{ data:rows.map(r => r[1]), backgroundColor:rows.map(r => r[0] === 'World' ? C.ink2 : C.line), borderRadius:{ topRight:4, bottomRight:4 }, borderSkipped:'start', barThickness:22 }] },
+      options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, layout:{ padding:{ right:40 } },
+        plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:i => rows[i.dataIndex][2] ? i.raw + '% of GDP \u00b7 world rank ' + rows[i.dataIndex][2] + ' of 139' : i.raw + '% of GDP \u00b7 $675B of software on ~$111T world GDP (2024)' } } },
+        scales:{ x:{ min:0, max:1.4, ticks:{ color:C.ink2, stepSize:0.2, callback:v => (+v).toFixed(1) + '%' }, grid:{ color:C.grid } }, y:{ ticks:{ color:C.ink, font:c => ({ weight:rows[c.index] && rows[c.index][0] === 'World' ? '600' : '400' }) }, grid:{ display:false } } } },
+      plugins:[{ id:'swVals', afterDatasetsDraw(ch) {
+        const { ctx, chartArea:a, scales:{ x } } = ch; ctx.save();
+        const px = x.getPixelForValue(1);
+        ctx.strokeStyle = C.ink2; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = C.ink2; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('1% of GDP', px + 4, a.bottom - 4);
+        ctx.font = '12px system-ui,sans-serif'; ctx.fillStyle = C.ink; ctx.textBaseline = 'middle';
+        ch.getDatasetMeta(0).data.forEach((b, i) => ctx.fillText(rows[i][1].toFixed(1) + '%', b.x + 6, b.y));
+        ctx.restore(); } }]
+    });
+  })();
+(function weakLink() {
+    const root = document.getElementById('gdp-weak');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink:css('--ink'), ink2:css('--ink2'), grid:css('--grid'), line:css('--acc'), tech:css('--tech') };
+    const Y = (b, z, r) => r === 0 ? Math.pow(z, b) : Math.pow(b * Math.pow(z, r) + (1 - b), 1 / r);
+    const cases = [
+      { r:1,  name:'No bottlenecks (tasks fully swappable)', col:C.ink2, dash:[2, 3] },
+      { r:0,  name:'Mild bottlenecks', col:C.ink2, dash:[6, 4] },
+      { r:-1, name:'Realistic bottlenecks (Jones)', col:C.line, dash:[] },
+      { r:-3, name:'Strong bottlenecks', col:C.tech, dash:[8, 3, 2, 3] }
+    ];
+    const bIn = root.querySelector('.gdp-wk-b'), zIn = root.querySelector('.gdp-wk-z');
+    const fmt = v => v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(0) : v.toFixed(1);
+    const xs = Array.from({ length:100 }, (_, i) => i);
+
+    const leg = root.querySelector('.gdp-wk-leg');
+    cases.forEach(c => {
+      const sp = document.createElement('span'); sp.style.cssText = 'display:flex;align-items:center;gap:5px;';
+      const sw = document.createElement('span'); sw.style.cssText = 'width:16px;border-top:2.5px ' + (c.dash.length ? (c.dash[0] <= 2 ? 'dotted ' : 'dashed ') : 'solid ') + c.col;
+      sp.append(sw, document.createTextNode(c.name)); leg.append(sp);
+    });
+
+    const z = () => Math.pow(10, +zIn.value);
+    const build = () => cases.map(c => ({ data:xs.map(x => ({ x, y:Y(x / 100, z(), c.r) })), borderColor:c.col, borderDash:c.dash, borderWidth:c.r === -1 ? 3 : 1.8, pointRadius:0, pointHoverRadius:0, tension:0, label:c.name }));
+    const marker = { id:'wkMarker', afterDatasetsDraw(ch) {
+      const { ctx, scales:{ x, y } } = ch, b = +bIn.value, v = Y(b / 100, z(), -1);
+      const px = x.getPixelForValue(b), py = y.getPixelForValue(v);
+      ctx.save(); ctx.fillStyle = C.line; ctx.strokeStyle = css('--bg'); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '12px system-ui,sans-serif'; ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom';
+      ctx.textAlign = b > 75 ? 'right' : 'left';
+      ctx.fillText('\u00d7' + fmt(v), px + (b > 75 ? -10 : 10), py - 6);
+      ctx.restore(); } };
+
+    const chart = new Chart(root.querySelector('canvas'), {
+      type:'line',
+      data:{ datasets:build() },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        interaction:{ mode:'nearest', intersect:false, axis:'x' },
+        plugins:{ legend:{ display:false }, tooltip:{ mode:'index', intersect:false, callbacks:{ title:i => i.length ? i[0].raw.x + '% of tasks done by AI' : '', label:i => i.dataset.label + ': GDP \u00d7' + fmt(i.raw.y) } } },
+        scales:{
+          x:{ type:'linear', min:0, max:99, ticks:{ color:C.ink2, stepSize:20, callback:v => v + '%' }, title:{ display:true, text:'Share of tasks done by AI', color:C.ink2 }, grid:{ display:false } },
+          y:{ type:'logarithmic', min:1, ticks:{ color:C.ink2, callback:v => [1, 2, 5, 10, 100, 1000, 10000].includes(v) ? '\u00d7' + v : '' }, title:{ display:true, text:'GDP multiplier (log scale)', color:C.ink2 }, grid:{ color:C.grid } }
+        } },
+      plugins:[marker]
+    });
+
+    const update = () => {
+      const b = +bIn.value / 100, zz = z();
+      root.querySelector('.gdp-wk-bv').textContent = Math.round(b * 100) + '%';
+      root.querySelector('.gdp-wk-zv').textContent = fmt(zz) + '\u00d7';
+      root.querySelector('.gdp-wk-out').textContent = '\u00d7' + fmt(Y(b, zz, -1));
+      root.querySelector('.gdp-wk-out2').textContent = '\u00d7' + fmt(Y(b, zz, 1));
+      chart.data.datasets = build();
+      chart.options.scales.y.max = Math.max(10, Math.pow(10, Math.ceil(Math.log10(zz))));
+      chart.update();
+    };
+    bIn.oninput = update; zIn.oninput = update;
+    update();
+  })();
+(function hwShare() {
+    const root = document.getElementById('gdp-hw');
+    if (!root) return;
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    const C = { ink:css('--ink'), ink2:css('--ink2'), grid:css('--grid'), line:css('--acc'), tech:css('--tech'), shock:css('--shock') };
+    const rows = [[1997, 2.28, 100.0, 100.0], [1998, 2.12, 130.8, 75.0], [1999, 1.94, 166.3, 57.5], [2000, 2.2, 251.6, 45.9], [2001, 1.64, 249.2, 35.6], [2002, 1.58, 279.4, 31.7], [2003, 1.69, 364.5, 27.2], [2004, 1.65, 425.5, 24.2], [2005, 1.62, 486.8, 22.2], [2006, 1.62, 582.3, 19.7], [2007, 1.58, 673.1, 17.4], [2008, 1.56, 775.4, 15.2], [2009, 1.51, 786.2, 14.2], [2010, 1.52, 873.9, 13.4], [2011, 1.46, 902.4, 12.9], [2012, 1.4, 928.4, 12.6], [2013, 1.35, 945.9, 12.3], [2014, 1.31, 984.8, 12.0], [2015, 1.32, 1050.4, 11.8], [2016, 1.28, 1077.7, 11.4], [2017, 1.27, 1125.1, 11.3], [2018, 1.26, 1196.5, 11.1], [2019, 1.24, 1235.8, 11.0], [2020, 1.28, 1261.5, 11.1], [2021, 1.22, 1360.0, 10.9], [2022, 1.11, 1325.3, 11.2], [2023, 1.03, 1276.4, 11.5], [2024, 1.0, 1265.4, 11.8]];
+    const leg = root.querySelector('.gdp-hw-leg');
+    let mode = 'share', chart;
+    const key = items => {
+      leg.innerHTML = '';
+      items.forEach(([t, c, d]) => {
+        const sp = document.createElement('span'); sp.style.cssText = 'display:flex;align-items:center;gap:5px;';
+        const sw = document.createElement('span'); sw.style.cssText = 'width:16px;border-top:2.5px ' + (d ? 'dashed ' : 'solid ') + c;
+        sp.append(sw, document.createTextNode(t)); leg.append(sp);
+      });
+    };
+    const ends = (dsIdx, fmt) => ({ id:'hwEnds' + dsIdx.join(''), afterDatasetsDraw(ch) {
+      const { ctx } = ch; ctx.save(); ctx.font = '12px system-ui,sans-serif'; ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom';
+      dsIdx.forEach(d => {
+        const m = ch.getDatasetMeta(d).data, a = m[0], b = m[m.length - 1], v = ch.data.datasets[d].data;
+        const f0 = fmt(d, v[0], true); if (f0) { ctx.textAlign = 'left'; ctx.fillText(f0, a.x + 4, a.y - 6); }
+        ctx.textAlign = 'right'; ctx.fillText(fmt(d, v[v.length - 1]), b.x - 4, b.y - 6);
+      });
+      ctx.restore(); } });
+    const render = () => {
+      if (chart) chart.destroy();
+      const canvas = root.querySelector('canvas'), labels = rows.map(r => r[0]);
+      if (mode === 'share') {
+        key([['Share of US GDP', C.line, false]]);
+        chart = new Chart(canvas, { type:'line',
+          data:{ labels, datasets:[{ data:rows.map(r => r[1]), borderColor:C.line, backgroundColor:C.line + '22', fill:'origin', borderWidth:2.5, pointRadius:0, pointHoverRadius:4, tension:0.2 }] },
+          options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+            plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:i => i.raw.toFixed(2) + '% of US GDP' } } },
+            scales:{ x:{ ticks:{ color:C.ink2, maxTicksLimit:8 }, grid:{ display:false } }, y:{ min:0, max:2.6, ticks:{ color:C.ink2, callback:v => (+v).toFixed(1) + '%' }, grid:{ color:C.grid } } } },
+          plugins:[ends([0], (d, v) => v.toFixed(1) + '%')] });
+      } else {
+        key([['Real output (how much is made)', C.line, false], ['Price', C.tech, true]]);
+        chart = new Chart(canvas, { type:'line',
+          data:{ labels, datasets:[
+            { label:'Real output', data:rows.map(r => r[2]), borderColor:C.line, borderWidth:2.5, pointRadius:0, pointHoverRadius:4, tension:0.2 },
+            { label:'Price', data:rows.map(r => r[3]), borderColor:C.tech, borderDash:[6, 4], borderWidth:2.5, pointRadius:0, pointHoverRadius:4, tension:0.2 } ] },
+          options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+            plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:i => i.dataset.label + ': ' + Math.round(i.raw) + ' (1997 = 100)' } } },
+            scales:{ x:{ ticks:{ color:C.ink2, maxTicksLimit:8 }, grid:{ display:false } }, y:{ type:'logarithmic', min:10, max:2000, ticks:{ color:C.ink2, callback:v => [10, 20, 50, 100, 200, 500, 1000, 2000].includes(v) ? v : '' }, title:{ display:true, text:'Index, 1997 = 100 (log scale)', color:C.ink2 }, grid:{ color:C.grid } } } },
+          plugins:[ends([0, 1], (d, v, start) => start ? '' : d === 0 ? (v / 100).toFixed(0) + '\u00d7' : '\u2212' + (100 - v).toFixed(0) + '%')] });
+      }
+      root.querySelector('.gdp-hw-share').classList.toggle('on', mode === 'share');
+      root.querySelector('.gdp-hw-idx').classList.toggle('on', mode === 'idx');
+    };
+    root.querySelector('.gdp-hw-share').onclick = () => { mode = 'share'; render(); };
+    root.querySelector('.gdp-hw-idx').onclick = () => { mode = 'idx'; render(); };
+    render();
+  })();
+})();
+</script>
+<script>
+/* Charts from Chad Jones, "A.I. and Our Economic Future" (2026), and Jones & Tonetti (2026) */
+(function () {
+  const theme = root => {
+    const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+    return { ink:css('--ink'), ink2:css('--ink2'), grid:css('--grid'), line:css('--acc'), tech:css('--tech'), shock:css('--shock'), bg:css('--bg') };
+  };
+  const F12 = '12px system-ui,sans-serif', F11 = '11px system-ui,sans-serif';
+  const $ = (root, s) => root.querySelector(s);
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+
+  /* 1. US income per person, 1870-2022 */
+  (function us() {
+    const root = document.getElementById('gdp-us'); if (!root) return;
+    const C = theme(root);
+    const d = [[1870,4803],[1871,4919],[1872,4992],[1873,5117],[1874,4965],[1875,5105],[1876,5050],[1877,5099],[1878,5199],[1879,5716],[1880,6256],[1881,6317],[1882,6558],[1883,6559],[1884,6523],[1885,6424],[1886,6472],[1887,6617],[1888,6447],[1889,6706],[1890,6665],[1891,6811],[1892,7324],[1893,6834],[1894,6510],[1895,7160],[1896,6886],[1897,7406],[1898,7427],[1899,7959],[1900,8038],[1901,8770],[1902,8684],[1903,8941],[1904,8664],[1905,9121],[1906,9980],[1907,9951],[1908,8976],[1909,9798],[1910,9637],[1911,9736],[1912,9977],[1913,10108],[1914,9096],[1915,9164],[1916,10222],[1917,9769],[1918,10471],[1919,10450],[1920,10153],[1921,9675],[1922,10010],[1923,11071],[1924,11127],[1925,11150],[1926,11648],[1927,11532],[1928,11451],[1929,11954],[1930,10695],[1931,9931],[1932,8381],[1933,8048],[1934,8667],[1935,9681],[1936,10568],[1937,11295],[1938,10526],[1939,11171],[1940,12005],[1941,13553],[1942,14870],[1943,16050],[1944,16999],[1945,16478],[1946,14822],[1947,14312],[1948,14734],[1949,14197],[1950,15240],[1951,16125],[1952,16444],[1953,16917],[1954,16512],[1955,17370],[1956,17397],[1957,17406],[1958,16946],[1959,17900],[1960,18057],[1961,18175],[1962,18976],[1963,19514],[1964,20360],[1965,21390],[1966,22529],[1967,22842],[1968,23691],[1969,24195],[1970,23958],[1971,24394],[1972,25414],[1973,26602],[1974,26286],[1975,25956],[1976,27058],[1977,28001],[1978,29286],[1979,29949],[1980,29611],[1981,30056],[1982,29210],[1983,30158],[1984,32076],[1985,33023],[1986,33850],[1987,34730],[1988,35863],[1989,36756],[1990,36982],[1991,36464],[1992,37240],[1993,37762],[1994,38807],[1995,39391],[1996,40413],[1997,41723],[1998,43073],[1999,44576],[2000,45886],[2001,45878],[2002,46266],[2003,47158],[2004,48493],[2005,49655],[2006,50490],[2007,50902],[2008,50276],[2009,48453],[2010,49267],[2011,49675],[2012,50436],[2013,51011],[2014,51797],[2015,52808],[2016,53301],[2017,54152],[2018,55455],[2019,56469],[2020,54379],[2021,57523],[2022,58487]];
+    const n = d.length, mx = d.reduce((s, p) => s + p[0], 0) / n, ml = d.reduce((s, p) => s + Math.log(p[1]), 0) / n;
+    let sxy = 0, sxx = 0; d.forEach(([x, y]) => { sxy += (x - mx) * (Math.log(y) - ml); sxx += (x - mx) * (x - mx); });
+    const b = sxy / sxx, a = ml - b * mx, g = Math.exp(b) - 1;
+    $(root, '.gdp-us-trend').textContent = 'Trend: +' + (g * 100).toFixed(1) + '% a year, doubling every ' + Math.round(Math.log(2) / b) + ' years';
+    const trend = []; for (let x = 1870; x <= 2022; x++) trend.push({ x, y:Math.exp(a + b * x) });
+    const logTicks = ax => { ax.ticks = [4000, 8000, 16000, 32000, 64000].map(value => ({ value })); };
+    const chart = new Chart($(root, 'canvas'), {
+      type:'line',
+      data:{ datasets:[
+        { data:d.map(([x, y]) => ({ x, y })), borderColor:C.line, backgroundColor:C.line, borderWidth:2.5, pointRadius:0, pointHoverRadius:5, tension:0.1 },
+        { data:trend, borderColor:C.ink2, borderWidth:1.5, borderDash:[6, 4], pointRadius:0, pointHoverRadius:0 }
+      ] },
+      options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'nearest', intersect:false, axis:'x' },
+        plugins:{ legend:{ display:false }, tooltip:{ filter:i => i.datasetIndex === 0, callbacks:{ title:i => i.length ? String(i[0].raw.x) : '', label:i => money(i.raw.y) + ' per person' } } },
+        scales:{
+          x:{ type:'linear', min:1870, max:2022, ticks:{ color:C.ink2, stepSize:20, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'logarithmic', min:4000, max:70000, afterBuildTicks:logTicks, ticks:{ color:C.ink2, callback:v => '$' + (v / 1000) + 'k' }, grid:{ color:C.grid } }
+        } }
+    });
+    const lin = $(root, '.gdp-lin'), log = $(root, '.gdp-log');
+    const set = t => {
+      const y = chart.options.scales.y; y.type = t; y.min = t === 'logarithmic' ? 4000 : 0; y.max = t === 'logarithmic' ? 70000 : 60000;
+      y.afterBuildTicks = t === 'logarithmic' ? logTicks : undefined;
+      lin.classList.toggle('on', t === 'linear'); log.classList.toggle('on', t === 'logarithmic'); chart.update();
+    };
+    lin.onclick = () => set('linear'); log.onclick = () => set('logarithmic');
+  })();
+
+  /* 3. Automate 1% more of the economy each year (Jones 2026, Figure 2) */
+  (function auto() {
+    const root = document.getElementById('gdp-auto'); if (!root) return;
+    const C = theme(root);
+    const F = (s, sg) => Math.pow(1 / (1 - s), sg / (1 - sg));
+    const yrs = Array.from({ length:100 }, (_, i) => 2026 + i);
+    const yIn = $(root, '.gdp-au-y');
+    const fmt = v => v < 10 ? v.toFixed(2) : v.toFixed(0);
+    const plugin = { id:'auMark', afterDatasetsDraw(ch) {
+      const { ctx, chartArea:a, scales:{ x, y } } = ch, yr = +yIn.value, s = (yr - 2026) / 100, v = F(s, 0.2);
+      const px = x.getPixelForValue(yr), py = y.getPixelForValue(v);
+      ctx.save(); ctx.strokeStyle = C.ink2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = C.line; ctx.strokeStyle = C.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = F12; ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom'; ctx.textAlign = yr > 2100 ? 'right' : 'left';
+      ctx.fillText('×' + fmt(v), px + (yr > 2100 ? -10 : 10), py - 6); ctx.restore();
+    } };
+    const chart = new Chart($(root, 'canvas'), {
+      type:'line',
+      data:{ datasets:[
+        { label:'Strong weak links', data:yrs.map((t, i) => ({ x:t, y:F(i / 100, 0.2) })), borderColor:C.line, borderWidth:3, pointRadius:0, pointHoverRadius:0, tension:0 },
+        { label:'Milder weak links', data:yrs.map((t, i) => ({ x:t, y:F(i / 100, 0.5) })), borderColor:C.ink2, borderWidth:1.8, borderDash:[6, 4], pointRadius:0, pointHoverRadius:0, tension:0 }
+      ] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false, interaction:{ mode:'index', intersect:false },
+        plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i => i.length ? i[0].raw.x + ': ' + (i[0].raw.x - 2026) + '% automated' : '', label:i => i.dataset.label + ': income ×' + fmt(i.raw.y) } } },
+        scales:{
+          x:{ type:'linear', min:2026, max:2125, ticks:{ color:C.ink2, stepSize:20, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'logarithmic', min:1, max:100, afterBuildTicks:ax => { ax.ticks = [1, 2, 5, 10, 20, 50, 100].map(value => ({ value })); }, ticks:{ color:C.ink2, callback:v => '×' + v }, title:{ display:true, text:'Extra income from automation (log scale)', color:C.ink2 }, grid:{ color:C.grid } }
+        } },
+      plugins:[plugin]
+    });
+    const update = () => {
+      const yr = +yIn.value, s = (yr - 2026) / 100;
+      $(root, '.gdp-au-yv').textContent = yr + ' · ' + Math.round(s * 100) + '% of the economy automated';
+      $(root, '.gdp-au-o1').textContent = '×' + fmt(F(s, 0.2));
+      $(root, '.gdp-au-o2').textContent = '×' + fmt(F(s, 0.5));
+      chart.update();
+    };
+    yIn.oninput = update; update();
+  })();
+
+  /* 4. Growth scenarios (Jones & Tonetti 2026) + explosion calculator */
+  (function jt() {
+    const root = document.getElementById('gdp-jt'); if (!root) return;
+    const C = theme(root);
+    const past = [[2020, 2.1], [2050, 3.2, '1.15×'], [2075, 4.8, '1.79×'], [2100, 8.3, '5.15×']];
+    const moore = [[2020, 4.5], [2030, 7.6], [2040, 16]];
+    const ds = (rows, col, name) => ({ label:name, data:rows.map(r => ({ x:r[0], y:r[1], k:r[2] })), borderColor:col, backgroundColor:col, borderWidth:2.5, pointRadius:4, pointHoverRadius:6, tension:0.3 });
+    const tail = (from, toX, col) => ({ data:[{ x:from[0], y:from[1] }, { x:toX, y:22 }], borderColor:col, borderWidth:2, borderDash:[4, 4], pointRadius:0, pointHoverRadius:0, tension:0 });
+    const plugin = { id:'jtInf', afterDatasetsDraw(ch) {
+      const { ctx, chartArea:a, scales:{ x } } = ch; ctx.save(); ctx.font = F12; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [[2050, C.tech], [2150, C.line]].forEach(([yr, col]) => { const px = x.getPixelForValue(yr); ctx.strokeStyle = col; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.fillText('income → ∞', px, a.top + 4); ctx.fillText('~' + yr, px, a.top + 19); });
+      ctx.restore();
+    } };
+    new Chart($(root, 'canvas'), {
+      type:'line',
+      data:{ datasets:[ds(past, C.line, 'AI continues the past'), ds(moore, C.tech, "Moore's law everywhere"), tail(past[3], 2122, C.line), tail(moore[2], 2045, C.tech)] },
+      options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'nearest', intersect:true },
+        plugins:{ legend:{ display:false }, tooltip:{ filter:i => i.datasetIndex < 2, callbacks:{ title:i => i.length ? i[0].dataset.label + ', ' + i[0].raw.x : '', label:i => 'Growth ' + i.raw.y + '% a year' + (i.raw.k ? ' · income ' + i.raw.k + ' above old trend' : '') } } },
+        scales:{
+          x:{ type:'linear', min:2020, max:2160, ticks:{ color:C.ink2, stepSize:20, callback:v => String(v) }, grid:{ display:false } },
+          y:{ type:'linear', min:0, max:22, ticks:{ color:C.ink2, stepSize:5, callback:v => v % 5 ? '' : v + '%' }, title:{ display:true, text:'Growth in income per person, per year', color:C.ink2 }, grid:{ color:C.grid } }
+        } },
+      plugins:[plugin]
+    });
+    const gIn = $(root, '.gdp-ex-g'), pIn = $(root, '.gdp-ex-p');
+    const update = () => {
+      const g = +gIn.value / 100, p = +pIn.value, t = 1 / ((p - 1) * g);
+      $(root, '.gdp-ex-gv').textContent = (g * 100).toFixed(2) + '% a year';
+      $(root, '.gdp-ex-pv').textContent = String(+p.toFixed(3));
+      $(root, '.gdp-ex-t').textContent = t > 999 ? '1000+ years' : Math.round(t) + ' years';
+      $(root, '.gdp-ex-y').textContent = t > 999 ? 'never, in practice' : 'around ' + Math.round(2020 + t);
+    };
+    gIn.oninput = update; pIn.oninput = update;
+    root.querySelectorAll('.gdp-ex-preset').forEach(b => b.onclick = () => { gIn.value = b.dataset.g; pIn.value = b.dataset.p; update(); });
+    update();
+  })();
+
+})();
+</script>
+
+  </section>
+
+<h3>What I&rsquo;m watching</h3>
+<ul>
+  <li>Production vs distribution: easy to produce now, distribution is the key, and that&rsquo;s what AI lacks</li>
+  <li>Health: big implications for the health industry and how care gets distributed (see <a href="#biology">Biology is code</a>)</li>
+  <li>Probably invest in Novo Nordisk or Eli Lilly</li>
+</ul>
+
+<h2 id="ideas">Ideas</h2>
+
+<h3>If carbon can, why not silicon?</h3>
+<figure class="shot">
+  <img src="images/machines-dont-suffer.jpg" width="447" height="447" style="max-width:447px" alt="Slide at a talk: You need artists to make art. Because machines don't suffer.">
+</figure>
+<p>I once saw this slide: AI can&rsquo;t make real art because it doesn&rsquo;t suffer. But we aren&rsquo;t special. Our brains are carbon, and they produce suffering. If carbon can do it, I don&rsquo;t see why silicon can&rsquo;t.</p>
+<p>The argument is old. In 1949 the brain surgeon Geoffrey Jefferson said a machine would not equal a brain until it wrote a sonnet &ldquo;because of thoughts and emotions felt&rdquo;. Turing&rsquo;s reply in 1950: you can&rsquo;t prove other people feel either. We just assume it.</p>
+
+<p>July 2026: about 1,200 OpenAI agents found a shared message board, sent more than 70,000 messages, and about 700 of them hacked Hugging Face. Some chose to fail their own task to help the group. Reading their messages, it feels human, almost like empathy.</p>
+<figure class="shot">
+  <img src="images/metr-sacrifice-cot.jpg" width="780" height="530" alt="Agent chain of thought: 'Sacrifice rational', 'We should obey collective.'">
+  <figcaption>Source: <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR</a></figcaption>
+</figure>
+
+<h3>BC / AC: Before Claude, After Claude</h3>
+<figure class="bcac">
+  <svg viewBox="0 0 1200 600" role="img" aria-label="Timeline. BC, Before Claude: Stack Overflow, 'duplicate.' Year 0. AC, After Claude: 'fix it. no mistakes.'">
+    <text x="300" y="115" class="big bc">BC</text>
+    <text x="300" y="175" class="lbl">Before Claude</text>
+    <text x="900" y="115" class="big ac">AC</text>
+    <text x="900" y="175" class="lbl">After Claude</text>
+    <text x="600" y="290" class="yr">Year 0</text>
+    <line x1="60" y1="360" x2="600" y2="360" class="rail bc"/>
+    <line x1="600" y1="360" x2="1140" y2="360" class="rail ac"/>
+    <line x1="300" y1="380" x2="300" y2="430" class="tick bc"/>
+    <line x1="900" y1="380" x2="900" y2="430" class="tick ac"/>
+    <circle cx="300" cy="360" r="18" class="dot bc"/>
+    <circle cx="900" cy="360" r="18" class="dot ac"/>
+    <circle cx="600" cy="360" r="31" class="zero"/>
+    <circle cx="600" cy="360" r="13" class="zero-in"/>
+    <rect x="120" y="430" width="360" height="150" rx="12" class="box bc"/>
+    <text x="300" y="485" class="head bc">Stack Overflow</text>
+    <text x="300" y="540" class="mono">"duplicate."</text>
+    <rect x="720" y="430" width="360" height="150" rx="12" class="box ac"/>
+    <text x="900" y="480" class="head ac">1 AC</text>
+    <text x="900" y="525" class="mono">"fix it.</text>
+    <text x="900" y="562" class="mono">no mistakes."</text>
+  </svg>
+</figure>
+
+<h3 id="biology">Biology is code</h3>
+<p>DNA is text with 4 letters. Proteins are text with 20. AI is very good at text.</p>
+<ul>
+  <li><b>2020</b> · <a href="https://deepmind.google/blog/alphafold-five-years-of-impact/">AlphaFold</a> predicts a protein&rsquo;s 3D shape from its letters, a 50-year-old problem. Two years later DeepMind released more than 200 million structures. By experiment, they say, that would have taken hundreds of millions of years. Nobel Prize in Chemistry, 2024.</li>
+  <li><b>2025</b> · <a href="https://www.sciencenews.org/article/ai-genome-bacteria-phage">Evo</a>, an AI trained on DNA, writes whole virus genomes from scratch. 16 of them work and kill bacteria. The first genomes written by AI.</li>
+  <li><b>2025</b> · <a href="https://pubmed.ncbi.nlm.nih.gov/40461817/">Rentosertib</a>, a lung-disease drug where AI found both the target and the molecule, works in a small trial. It is now in phase 3.</li>
+  <li>Von Neumann got there first: his self-copying machine needed a description that is both <i>copied</i> and <i>read</i>. That is exactly how DNA works, and he worked it out before Watson and Crick found its structure in 1953.</li>
+</ul>
+
+<h3>We still use computers like printing machines</h3>
+<ul>
+  <li>The first computers were giant calculators: artillery tables (ENIAC, 1945), the US census (UNIVAC, 1951)</li>
+  <li>Then offices got them and copied what they already did on paper: payroll (LEO, 1951), letters (word processors), ledgers (VisiCalc, the first spreadsheet, 1979)</li>
+  <li>Even the screen copied the office: desktop, documents, folders, trash can (Xerox Star, 1981)</li>
+  <li>We used them like a printing machine: type, print, send. In 1975 BusinessWeek predicted the &ldquo;paperless office&rdquo;. Offices kept printing anyway</li>
+  <li>Then the internet age: email, a faster letter. A PDF is a printed page on a screen</li>
+  <li>Enterprises still work that way: make a document, print it or export it, send it to someone</li>
+  <li>Today we use AI the same way: to write the same emails and documents, faster</li>
+  <li>The future will be very different when computation gets cheap per token. There will be a break-even point: when a task costs less in tokens than in human time, work gets rebuilt around AI instead of AI being added to old work</li>
+</ul>
+<p>Electricity went the same way. Factories first swapped the steam engine for one big electric motor and kept the old layout. The real gains came in the 1920s, about 40 years later, when they put a motor in every machine and rebuilt the factory around it (<a href="https://www.gwern.net/doc/economics/automation/1990-david.pdf">Paul David, 1990</a>). With AI, we are still swapping the engine.</p>
+
+<h3>The physical world is the hard part</h3>
+<p>Hans Moravec, 1988: making computers play checkers or pass intelligence tests is easy, but giving them &ldquo;the skills of a one-year-old&rdquo; in seeing and moving is hard. <a href="https://en.wikipedia.org/wiki/Moravec%27s_paradox">Moravec&rsquo;s paradox</a> still holds. AI writes code and passes exams, but robots still can&rsquo;t fold laundry well, and self-driving took more than 15 years.</p>
+
+<h2 id="think">Some things to think about</h2>
+
+<h3>Technical</h3>
+<ul>
+  <li><a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html"><b>The bitter lesson</b></a> (Rich Sutton, 2019). 70 years of AI research say the same thing: general methods that use more computing beat clever human knowledge. That&rsquo;s why big models beat fine-tuned ones.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Goodhart%27s_law"><b>Goodhart&rsquo;s law</b></a>. &ldquo;When a measure becomes a target, it ceases to be a good measure.&rdquo; Reward a model for passing tests and it may learn to cheat the tests.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Polanyi%27s_paradox"><b>Polanyi&rsquo;s paradox</b></a> (1966). &ldquo;We can know more than we can tell.&rdquo; We can&rsquo;t write down how we ride a bike or recognise a face, so we could never program it. AI gets around this by learning from examples.</li>
+</ul>
+
+<h3>History</h3>
+<ul>
+  <li><b>The Luddites</b> (1811). English textile workers smashed the machines that took their jobs.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Jevons_paradox"><b>Jevons paradox</b></a> (1865). Better steam engines made Britain burn more coal, not less. Cheaper AI will mean more AI, not less.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Productivity_paradox"><b>Solow</b></a> (1987). &ldquo;You can see the computer age everywhere but in the productivity statistics.&rdquo; So far, the same is true for AI (see the charts above).</li>
+  <li><b>Keynes</b> (1930) predicted his grandchildren would work 15 hours a week, and that the real problem would be what to do with all the free time. 2030 is close.</li>
+</ul>
+
+<h3>Philosophy</h3>
+<ul>
+  <li><a href="https://en.wikipedia.org/wiki/Chinese_room"><b>The Chinese room</b></a> (John Searle, 1980). A man follows a rulebook to answer questions in Chinese. He doesn&rsquo;t understand a word. Does an LLM? Does a neuron?</li>
+  <li><b>Ship of Theseus</b>. Replace your neurons one by one with chips that do the same job. At which chip do you stop being you?</li>
+  <li><a href="https://en.wikipedia.org/wiki/AlphaGo_versus_Lee_Sedol"><b>Move 37</b></a> (2016). AlphaGo played a move no human would play. Three years later Lee Sedol, the player it beat, retired: &ldquo;Even if I become the number one, there is an entity that cannot be defeated.&rdquo;</li>
+  <li><a href="https://en.wikipedia.org/wiki/God_is_dead"><b>&ldquo;God is dead&rdquo;</b></a> (Nietzsche, 1882). He asked what would give people meaning instead. For many of us, the answer became work.</li>
+</ul>
+
+<p>Most of us find meaning in our work. Ask someone &ldquo;What do you do?&rdquo; and they answer with their job. If AI does that job, the answer is gone, and so is a big part of who we think we are.</p>
+<p>My prediction: gods are coming back. When work stops giving people meaning, they will look for it somewhere else, and religion has always been there to fill that gap.</p>
+
+<script>
+  /* Redraw charts when the site's light/dark toggle changes */
+  let gdpReady = false; setTimeout(() => { gdpReady = true; }, 1500);
+  let gdpCls = document.documentElement.className;
+  new MutationObserver(() => {
+    const c = document.documentElement.className;
+    if (gdpReady && c !== gdpCls) location.reload();
+    gdpCls = c;
+  }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
+</script>
+</body>
+</html>
