@@ -153,7 +153,7 @@
 <!-- ───── Figure E: probability as area ───── -->
 <figure id="figE">
   <h3>Probability as area</h3>
-  <p class="sub">What will a stranger order? Each block's area, and each slice of the pizza, is its probability. Each order keeps its colour in the blocks, the pizza and the entropy bar. Drag up on a block to make that order more likely, or down to make it rarer. Or squeeze them all with the slider.</p>
+  <p class="sub">What will a stranger order? Each block's area, and each slice of the pizza, is its probability. Each order keeps its colour in the blocks, the pizza and the entropy bar. Drag up on a block to make that order more likely, or down to make it rarer. Or squeeze them all with the slider, or change how many pizzas are on the menu.</p>
   <div class="controls" data-group="presetE">
     <button data-v="even">Assume nothing</button>
     <button data-v="two">Two favourites</button>
@@ -161,6 +161,8 @@
     <button data-v="sure">Full stereotype</button>
   </div>
   <svg id="svgE" viewBox="0 0 640 336" role="img" aria-label="Treemap blocks and pizza slices sized by probability, and a bar showing each order's contribution to entropy"></svg>
+  <div class="slider">Number of options on the menu: <b class="num" id="nElab">8</b>
+    <input type="range" id="nE" min="2" max="8" step="1" value="8" aria-label="Number of pizzas on the menu"></div>
   <div class="slider">Your stance: <b id="tElab"></b>
     <input type="range" id="tE" min="0" max="100" step="1" value="100" aria-label="From stereotyping to politically correct">
     <div class="ends"><span>← <b>Stereotyping</b><br><small>assume they all order the same</small></span><span style="text-align:right"><b>Politically correct</b> →<br><small>assume nothing about anyone</small></span></div></div>
@@ -171,7 +173,7 @@
     <div class="out"><div class="k">Brain storage for 100 strangers' orders</div><div class="v" id="oEd"></div></div>
   </div>
   <div class="math" id="mE"></div>
-  <figcaption>H = Σ p·log₂(1/p): each order's probability times its cost in bits. The lower bar stacks those products, so its length is the entropy. With 8 options the maximum is log₂ 8 = 3 bits, reached only when every block (and every slice) is the same size. Orders are illustrative. Kebab pizza is a real thing in Sweden.</figcaption>
+  <figcaption>H = Σ p·log₂(1/p): each order's probability times its cost in bits. The lower bar stacks those products, so its length is the entropy. With <span id="nE1">8</span> options the maximum is log₂ <span id="nE2">8</span> <span id="nE3">= 3 bits</span>, reached only when every block (and every slice) is the same size. Orders are illustrative. Kebab pizza is a real thing in Sweden.</figcaption>
   <div class="tip" id="tipE"></div>
 </figure>
 
@@ -393,27 +395,33 @@
   /* ───────── Figure E: probability as area (treemap + pizza + entropy bar) ───────── */
   (() => {
     const svg = document.getElementById('svgE'), fig = document.getElementById('figE'), tip = document.getElementById('tipE');
-    const slider = document.getElementById('tE');
-    const names = ['margherita', 'pepperoni', 'pineapple', 'mushroom', 'four cheese', 'veggie', 'BBQ chicken', 'kebab pizza'];
-    const N = names.length, HMAX = log2(N), MIN = 0.003;
+    const slider = document.getElementById('tE'), optsIn = document.getElementById('nE');
+    const MENU = ['margherita', 'pepperoni', 'pineapple', 'mushroom', 'four cheese', 'veggie', 'BBQ chicken', 'kebab pizza'];
+    // the options slider picks how many of MENU are on offer; N and HMAX follow it
+    let names = MENU.slice(), N = names.length, HMAX = Math.log2(N);
+    const MIN = 0.003;
+    const fmtMax = () => Number.isInteger(HMAX) ? String(HMAX) : HMAX.toFixed(2);
+    const maxBits = () => `${fmtMax()} bit${HMAX === 1 ? '' : 's'}`;
     const col = i => `var(--c${i+1})`;
     const norm = a => { const t = a.reduce((x, y) => x + y, 0); return a.map(v => v / t); };
     const fromT = t => norm(names.map((_, i) => Math.exp(-4 * (1 - t) * (1 - t) * i)));
-    const presets = {
+    // presets for the first N pizzas; with all 8 they are the original numbers
+    const presetsFor = () => ({
       even: Array(N).fill(1/N),
-      two:  norm([.42, .42, .03, .03, .03, .03, .02, .02]),
+      two:  norm([.42, .42, .03, .03, .03, .03, .02, .02].slice(0, N)),
       lop:  fromT(0.35),
-      sure: norm([.979, .003, .003, .003, .003, .003, .003, .003]),
-    };
+      sure: norm([.979, .003, .003, .003, .003, .003, .003, .003].slice(0, N)),
+    });
+    let presets = presetsFor();
     let P = presets.even.slice(), shown = P.slice(), anim = 0, drag = null;
     const W = 640, x0 = 12, Rr = 98, pcx = W - 12 - Rr, yB = 8, hB = 200, pcy = yB + hB/2;
     const tmW = pcx - Rr - 28 - x0, bw = W - 24, yE = 268, hE = 24;
     const H = p => p.reduce((a, q) => a + (q > 0 ? -q*log2(q) : 0), 0);
 
-    // ordered binary treemap: fixed split structure (4|4, 2|2, 1|1) keeps blocks in place while they resize
+    // ordered binary treemap: fixed split structure (halves, then halves of halves) keeps blocks in place while they resize
     function treemap(idx, p, x, y, w, h, out){
       if (idx.length === 1) { out[idx[0]] = {x, y, w, h}; return out; }
-      const mid = idx.length / 2, L = idx.slice(0, mid), Rg = idx.slice(mid);
+      const mid = Math.floor(idx.length / 2), L = idx.slice(0, mid), Rg = idx.slice(mid);
       const sL = L.reduce((a, i) => a + p[i], 0), sR = Rg.reduce((a, i) => a + p[i], 0), f = sL / (sL + sR);
       if (w >= h) { treemap(L, p, x, y, w*f, h, out); treemap(Rg, p, x + w*f, y, w*(1-f), h, out); }
       else        { treemap(L, p, x, y, w, h*f, out); treemap(Rg, p, x, y + h*f, w, h*(1-f), out); }
@@ -475,10 +483,15 @@
         }
         acc += w;
       });
-      [0, 1, 2, 3].forEach(t => {
-        const x = x0 + t / HMAX * bw;
+      // a tick at each whole bit, and the maximum, log2 N, at the right-hand end
+      const ticks = [...Array(Math.floor(HMAX) + 1).keys()];
+      if (!Number.isInteger(HMAX)) ticks.push(HMAX);
+      const room = narrow ? 200 : 130;
+      ticks.forEach(t => {
+        const x = x0 + t / HMAX * bw, isMax = t === HMAX;
         S('line', {x1:x, x2:x, y1:yE + hE, y2:yE + hE + 5, stroke:'var(--axis)'}, g);
-        S('text', {x, y:yE + hE + 19, 'text-anchor': t === 0 ? 'start' : t === 3 ? 'end' : 'middle'}, g).textContent = t === 3 ? '3 bits (max)' : t + (t === 1 ? ' bit' : ' bits');
+        if (!isMax && (HMAX - t) / HMAX * bw < room) return;   // too close to the max label
+        S('text', {x, y:yE + hE + 19, 'text-anchor': t === 0 ? 'start' : isMax ? 'end' : 'middle'}, g).textContent = isMax ? `${maxBits()} (max)` : t + (t === 1 ? ' bit' : ' bits');
       });
       const xh = x0 + H(p) / HMAX * bw;
       S('line', {x1:xh, x2:xh, y1:yE - 4, y2:yE + hE + 4, stroke:'var(--fg)', 'stroke-width':2}, g);
@@ -510,20 +523,35 @@
     }
     function readouts(){
       const h = H(P), top = P.indexOf(Math.max(...P)), tied = Math.max(...P) - Math.min(...P) < 1e-3;
-      document.getElementById('oEa').textContent = `${h.toFixed(2)} of 3 bits`;
+      document.getElementById('oEa').textContent = `${h.toFixed(2)} of ${maxBits()}`;
       document.getElementById('oEb').textContent = tied ? `all tied, ${pct(P[0])} each` : `${names[top]}, ${pct(P[top])}`;
       const n = Math.pow(2, h);
       document.getElementById('oEc').textContent = `${n < 10 ? n.toFixed(1) : Math.round(n)} orders`;
       document.getElementById('oEd').textContent = `≈ ${Math.round(100*h)} bits`;
-      document.getElementById('tElab').textContent = h > 2.95 ? 'politically correct: assuming nothing (maximum entropy)' : h > 2.2 ? 'a few assumptions' : h > 1.2 ? 'leaning on stereotypes' : h > 0.4 ? 'mostly stereotyping' : 'full stereotype: everyone orders the same';
+      const r = h / HMAX;   // same cut-offs as before, as a share of the maximum (2.95 of 3 bits, 2.2, 1.2, 0.4)
+      document.getElementById('tElab').textContent = r > 2.95/3 ? 'politically correct: assuming nothing (maximum entropy)' : r > 2.2/3 ? 'a few assumptions' : r > 1.2/3 ? 'leaning on stereotypes' : r > 0.4/3 ? 'mostly stereotyping' : 'full stereotype: everyone orders the same';
+      document.getElementById('nElab').textContent = N;
+      document.getElementById('nE1').textContent = N;
+      document.getElementById('nE2').textContent = N;
+      const eqMax = `${Number.isInteger(HMAX) ? '=' : '≈'} ${fmtMax()}`;
+      document.getElementById('nE3').textContent = `${eqMax} bit${HMAX === 1 ? '' : 's'}`;
       const terms = P.map(q => `${q < 0.01 ? q.toFixed(3) : n2(q)}\\cdot${(-log2(q)).toFixed(1)}`);
+      const rows = [];
+      for (let k = 0; k < terms.length; k += 4) rows.push(terms.slice(k, k + 4).join(' + '));
       document.getElementById('mE').innerHTML = '<div class="k">Worked out: probability × bits, for each order</div><div class="eq">' +
-        tex(`\\begin{aligned} H &= \\textstyle\\sum_x p(x)\\log_2\\frac{1}{p(x)}\\\\ &= ${terms.slice(0, 4).join(' + ')}\\\\ &\\quad + ${terms.slice(4).join(' + ')}\\\\ &= \\mathbf{${h.toFixed(3)}}\\ \\text{bits} \\le \\log_2 8 = 3 \\end{aligned}`) +
+        tex(`\\begin{aligned} H &= \\textstyle\\sum_x p(x)\\log_2\\frac{1}{p(x)}\\\\ &= ${rows[0]}${rows.slice(1).map(row => `\\\\ &\\quad + ${row}`).join('')}\\\\ &= \\mathbf{${h.toFixed(3)}}\\ \\text{bits} \\le \\log_2 ${N} ${Number.isInteger(HMAX) ? '=' : '\\approx'} ${fmtMax()} \\end{aligned}`) +
         tex(`\\text{storage for 100 strangers} \\approx 100 \\times H = 100 \\times ${h.toFixed(3)} = ${Math.round(100*h)}\\ \\text{bits}`) + '</div>';
     }
     function setP(p, animate){ P = p.slice(); readouts(); animate ? animateTo(P) : (shown = P.slice(), draw(P)); }
     const mark = toggles('presetE', v => { if (v === 'even') slider.value = 100; setP(presets[v], true); });
     slider.addEventListener('input', () => { mark(+slider.value === 100 ? 'even' : null); setP(fromT(+slider.value / 100), false); });
+    // change the menu: keep the chosen preset if one is on, otherwise keep the stance
+    optsIn.addEventListener('input', () => {
+      N = +optsIn.value; names = MENU.slice(0, N); HMAX = Math.log2(N); presets = presetsFor();
+      anim++; drag = null;
+      const on = document.querySelector('[data-group="presetE"] button[aria-pressed="true"]');
+      setP(on ? presets[on.dataset.v] : fromT(+slider.value / 100), false);
+    });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => draw(shown), 150); });
     mark('even'); setP(presets.even, false);
   })();
