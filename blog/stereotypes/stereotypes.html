@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s the Cost of Being Politically Correct? Stereotypes, in Bits · Abel Tomy</title>
+<link rel="icon" href="/image.JPG">
+<link rel="stylesheet" href="/style.css?v=17">
+<script src="/toggles.js?v=1"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  /* Page colours and font come from /style.css (--bg, --fg, --muted, --line),
+     so the site's dark mode and its contrast/invert buttons reach the figures too. */
+  :root{
+    --rule:var(--line); --grid:rgba(128,128,128,.2); --axis:rgba(128,128,128,.5);
+    --grey:#9a9a9a; --panel:rgba(128,128,128,.1);
+    --blue:#2f86e3; --orange:#f0722f;
+    --font:"Open Sans",Arial,sans-serif;
+  }
+  hr{ border:0; border-top:1px solid var(--rule); margin:2.2rem 0; }
+  figure h3{ font-size:1.08rem; margin:0 0 .15rem; }
+  .post-date{ color:var(--muted); margin:-0.5em 0 0; }
+  .toc{ font-size:.9em; margin:.6em 0 0; }
+  .num{ font-variant-numeric:tabular-nums; }
+
+  /* Figure block */
+  figure{ margin:1.6rem 0 1.4rem; position:relative; }
+  .sub{ margin:0 0 .7rem; color:var(--muted); font-size:.95rem; }
+  .controls{ display:flex; flex-wrap:wrap; gap:.4rem; margin:.3rem 0 .8rem; }
+  .controls button{ font:inherit; font-size:.85rem; padding:.25rem .7rem; border-radius:999px; cursor:pointer;
+                    background:transparent; color:var(--muted); border:1px solid var(--rule); }
+  .controls button:hover{ color:var(--fg); border-color:var(--axis); }
+  .controls button[aria-pressed="true"]{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  .slider{ margin:.5rem 0 .2rem; font-size:.95rem; }
+  .slider input{ width:100%; accent-color:var(--fg); margin:.3rem 0 0; }
+  .outs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.6rem; margin:.8rem 0 .2rem; }
+  .out{ background:var(--panel); border-radius:8px; padding:.6rem .8rem; }
+  .out .k{ font-size:.8rem; color:var(--muted); line-height:1.3; }
+  .out .v{ font-size:1.35rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .out .v.blue{ color:var(--blue); } .out .v.orange{ color:var(--orange); }
+  figcaption{ font-style:italic; color:var(--muted); font-size:.85rem; margin-top:.7rem; line-height:1.5; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; font-size:.85rem; color:var(--muted); margin:.1rem 0 .3rem; }
+  .legend i{ display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:.35rem; }
+  .legend i.sq{ height:10px; width:10px; border-radius:2px; }
+  .legend i.dash{ background:repeating-linear-gradient(90deg,var(--grey) 0 4px,transparent 4px 7px)!important; }
+
+  svg{ display:block; width:100%; height:auto; touch-action:none; overflow:visible; }
+  svg text{ font-family:var(--font); font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+  svg .lab{ fill:var(--fg); font-weight:600; }
+  svg text.small{ font-size:11px; }
+  @media (max-width:520px){ svg text{ font-size:19px; } svg text.small{ font-size:16px; } }
+
+  .tip{ position:absolute; pointer-events:none; background:var(--bg); color:var(--fg); border:1px solid var(--rule);
+        box-shadow:0 2px 10px rgba(0,0,0,.12); border-radius:6px; padding:.4rem .6rem; font-size:.8rem; line-height:1.45;
+        white-space:nowrap; opacity:0; transition:opacity .1s; z-index:5; font-variant-numeric:tabular-nums; }
+  .tip b{ font-weight:700; }
+  .sw{ display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:.35rem; vertical-align:middle; }
+
+  /* Worked-math panels and derivations */
+  .math{ background:var(--panel); border-radius:8px; padding:.7rem .95rem .5rem; margin:.8rem 0 0; overflow-x:auto; }
+  .math .k{ font-size:.8rem; color:var(--muted); margin-bottom:.1rem; }
+  .math .katex-display{ margin:.35rem 0; text-align:left; }
+  .math .katex-display > .katex{ text-align:left; }
+  .katex{ font-size:1.05em; }
+  table.terms{ width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums; margin:.3rem 0 .5rem; }
+  table.terms th, table.terms td{ padding:.25rem .4rem; text-align:right; border-bottom:1px solid var(--rule); white-space:nowrap; }
+  table.terms th{ color:var(--muted); font-weight:600; }
+  table.terms th:first-child, table.terms td:first-child{ text-align:left; }
+  table.terms tr.sum td{ font-weight:700; border-bottom:0; }
+  .neg{ color:var(--blue); }
+  .deriv h3{ margin-top:1.6rem; }
+  .eq{ overflow-x:auto; overflow-y:hidden; }
+  .deriv .katex-display{ margin:.6rem 0; }
+
+  .watch{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.6rem; margin:1rem 0 .2rem; }
+  .watch a{ display:block; text-decoration:none; background:var(--panel); border-radius:8px; padding:.7rem .9rem; border:1px solid transparent; }
+  .watch a:hover{ border-color:var(--axis); }
+  .watch .k{ font-size:.78rem; color:var(--muted); }
+  .watch .t{ font-weight:700; line-height:1.35; }
+  .stream{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:.85rem; line-height:2.1; margin:.4rem 0; }
+  .cw{ display:inline-block; text-align:center; margin:0 .3rem .2rem 0; padding:0 .2rem; border-bottom:2px solid var(--axis); }
+  .cw small{ display:block; font-family:var(--font); font-size:.68rem; color:var(--muted); line-height:1.1; margin-top:-.25rem; }
+  .cw.long{ border-bottom-color:var(--orange); }
+  .tot{ font-size:.92rem; margin:.3rem 0 0; }
+
+  .kicker{ font-size:1.08rem; font-weight:700; margin:1.4rem 0 .2rem; }
+  .big-sub{ color:var(--muted); font-size:.95rem; margin:0 0 1.2rem; }
+
+  .ends{ display:flex; justify-content:space-between; gap:1rem; font-size:.85rem; color:var(--muted); margin-top:.15rem; line-height:1.35; }
+  .ends b{ color:var(--fg); }
+
+
+  /* Order colours: light set, dark set, following the site's dark mode and invert button. */
+  :root{ --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c8:#ec4647; }
+  :root.inverted{ --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c8:#eb6263; }
+  @media (prefers-color-scheme:dark){ :root:not(.inverted){ --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c8:#eb6263; } :root.inverted{ --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c8:#ec4647; } }
+  svg text.ptxt{ pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.42); stroke-width:3px; stroke-linejoin:round; fill:#fff; }
+  svg text.ptxt.b{ font-weight:700; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav-bar">
+  <a class="nav-name" href="../../index.html">Abel Tomy</a>
+  <div class="nav-links">
+    <a class="nav-link" href="../../blog.html">blog</a>
+    <a class="nav-link" href="../../cv.html">cv</a>
+    <a class="nav-link" href="../../projects/">projects</a>
+  </div>
+</nav>
+
+<h1>What’s the Cost of Being Politically Correct? Stereotypes, in Bits</h1>
+<p class="post-date">15 Dec 2026</p>
+<nav class="toc"><a href="#surprise">Surprise</a> · <a href="#generalizing">Generalizing</a> · <a href="#stereotyping">Stereotyping</a> · <a href="#context">The third person</a></nav>
+
+<hr>
+
+<h3 class="kicker">Compression is intelligence.</h3>
+<p class="big-sub">To predict something well is to describe it in fewer bits. A mind that compresses the world well understands it. A mind that compresses it badly holds stereotypes.</p>
+
+<p>Your brain has a storage problem. It meets thousands of people and cannot keep a separate model of each one, so it compresses. It sorts people into groups and predicts from the group.</p>
+<p><b>The short version:</b> a fair generalization lowers your uncertainty by exactly as much as the group really tells you, which is usually very little. A stereotype lowers how uncertain you <i>feel</i> by far more than that, and the difference is charged to you every time you meet an actual human being. Talking to the person lowers uncertainty for real, and quickly makes the group almost irrelevant.</p>
+
+<hr>
+
+<h2 id="surprise">Surprise has a price</h2>
+<p>One curve is all the information theory this page needs. Something that happens with probability <i>p</i> takes −log₂ <i>p</i> bits to describe. Common things are cheap. Rare things are expensive, and the price climbs steeply as they get rarer.</p>
+
+<!-- ───── Figure L: bits vs probability ───── -->
+<figure id="figL">
+  <h3>How many bits a surprise costs</h3>
+  <p class="sub">Read it the other way round and it is an exponential: every extra bit halves how likely the thing was. Drag along the curve.</p>
+  <div class="controls" data-group="scaleL">
+    <button data-v="lin" aria-pressed="true">Linear</button>
+    <button data-v="log">Log scale</button>
+  </div>
+  <svg id="svgL" viewBox="0 0 640 300" role="img" aria-label="Bits needed, minus log2 p, against probability p"></svg>
+  <div class="slider">Probability it happens: <b class="num" id="pLlab">25%</b>
+    <input type="range" id="pL" min="0" max="1000" step="1" value="800" aria-label="Probability it happens"></div>
+  <div class="outs">
+    <div class="out"><div class="k">Bits it costs</div><div class="v orange" id="oLa"></div></div>
+    <div class="out"><div class="k">As surprising as</div><div class="v" id="oLb"></div></div>
+    <div class="out"><div class="k">Or one pick out of</div><div class="v" id="oLc"></div></div>
+  </div>
+  <div class="math" id="mL"></div>
+  <figcaption>I(p) = −log₂ p, so p = 2<sup>−I</sup>. Log-scale grid steps are 10×. Entropy is this cost averaged over everything that can happen. Cross-entropy is the same average when your probabilities are wrong. Source: Shannon (1948), <a href="https://en.wikipedia.org/wiki/A_Mathematical_Theory_of_Communication">A Mathematical Theory of Communication</a>.</figcaption>
+  <div class="tip" id="tipL"></div>
+</figure>
+
+<p>Now average that cost over everything that can happen, weighting each outcome by how often it happens. That average is <b>entropy</b>. It measures how spread out your uncertainty is.</p>
+
+<!-- ───── Figure E: probability as area ───── -->
+<figure id="figE">
+  <h3>Probability as area</h3>
+  <p class="sub">What will a stranger order? Each block's area, and each slice of the pizza, is its probability. Each order keeps its colour in the blocks, the pizza and the entropy bar. Drag up on a block to make that order more likely, or down to make it rarer. Or squeeze them all with the slider.</p>
+  <div class="controls" data-group="presetE">
+    <button data-v="even">Assume nothing</button>
+    <button data-v="two">Two favourites</button>
+    <button data-v="lop">Lopsided</button>
+    <button data-v="sure">Full stereotype</button>
+  </div>
+  <svg id="svgE" viewBox="0 0 640 336" role="img" aria-label="Treemap blocks and pizza slices sized by probability, and a bar showing each order's contribution to entropy"></svg>
+  <div class="slider">Your stance: <b id="tElab"></b>
+    <input type="range" id="tE" min="0" max="100" step="1" value="100" aria-label="From stereotyping to politically correct">
+    <div class="ends"><span>← <b>Stereotyping</b><br><small>assume they all order the same</small></span><span style="text-align:right"><b>Politically correct</b> →<br><small>assume nothing about anyone</small></span></div></div>
+  <div class="outs">
+    <div class="out"><div class="k">Entropy</div><div class="v orange" id="oEa"></div></div>
+    <div class="out"><div class="k">Most likely order</div><div class="v" id="oEb"></div></div>
+    <div class="out"><div class="k">Feels like one pick out of</div><div class="v" id="oEc"></div></div>
+    <div class="out"><div class="k">Brain storage for 100 strangers' orders</div><div class="v" id="oEd"></div></div>
+  </div>
+  <div class="math" id="mE"></div>
+  <figcaption>H = Σ p·log₂(1/p): each order's probability times its cost in bits. The lower bar stacks those products, so its length is the entropy. With 8 options the maximum is log₂ 8 = 3 bits, reached only when every block (and every slice) is the same size. Orders are illustrative. Kebab pizza is a real thing in Sweden.</figcaption>
+  <div class="tip" id="tipE"></div>
+</figure>
+
+<p><b>In working terms:</b> the evenly spread end is the politically correct one, in the literal information-theory sense. It assumes nothing about who orders what, so it carries the most entropy and the biggest memory bill: about 300 bits to remember a hundred strangers' orders. Every assumption you add pushes the boxes into a corner. Entropy drops, and so does the bill. At the stereotyping end you can “remember” a hundred strangers in a handful of bits, because you've decided they're all margherita people. That is why stereotypes are so tempting. They are cheap to store and cheap to run, like a zip file of humanity.</p>
+<p><b>The catch:</b> neither end of the slider is automatically right. Assuming nothing is the honest stance when you really know nothing; that is Jaynes' maximum-entropy principle. Squeezing the boxes is fine exactly as far as the world itself is squeezed. Squeeze further and you are not saving bits, you are borrowing them. The next sections show the interest.</p>
+
+
+
+<hr>
+
+<h2 id="generalizing">Generalizing: context that pays rent</h2>
+<p>Real predictions come with context: the words already said, yesterday's weather, the person in front of you covered in cat hair. Context is information, and information has a price tag.</p>
+<p><b>The rule:</b> on average, knowing <i>C</i> can only lower your uncertainty about <i>X</i>: <i>H</i>(<i>X</i> | <i>C</i>) ≤ <i>H</i>(<i>X</i>). The drop is the <b>mutual information</b>, <i>I</i>(<i>X</i>;<i>C</i>) = <i>H</i>(<i>X</i>) − <i>H</i>(<i>X</i> | <i>C</i>). It is how many bits <i>C</i> really tells you about <i>X</i>.</p>
+<p><b>An example:</b> in English a q is almost always followed by a u, so that u is basically a freeloader. Letter frequencies alone give about 4.1 bits per letter. With all the preceding text as context, Shannon estimated about 1 (he measured it by having his wife guess the next letter). A lot of context removes a lot of entropy. That is why you can finish your friends' sentences, and why they hate it.</p>
+<p>A group label is context too. If cat people really are a bit likelier to want pineapple, then knowing someone is a cat person lowers your uncertainty a little: by exactly <i>I</i>(<i>X</i>;<i>G</i>) bits. That is a <b>fair generalization</b>. It is honest compression: it never claims more than the data supports. The trouble starts when it does.</p>
+
+<hr>
+
+<h2 id="stereotyping">Stereotyping: certainty on credit</h2>
+<p>A stereotype is a generalization pushed past the data. It is lossy compression with the loss hidden. That is why it is attractive: a sharper rule makes people feel predictable and saves thinking, the scarcest resource on earth. In bits, it lowers the entropy of your own beliefs. But people do not consult your beliefs before ordering pizza, so the bill arrives as cross-entropy.</p>
+<p><b>The setup:</b> group A is cat people and group B is dog people. Within each group, people differ. Some are pineapple-leaners and some are not, and cat people have only slightly more pineapple-leaners than dog people. Four observers meet a stranger and predict whether they'll order the Hawaiian.</p>
+
+<!-- ───── Figure A: felt vs real ───── -->
+<figure id="figA">
+  <h3>Felt certainty vs real cost</h3>
+  <p class="sub">Grey is how uncertain each observer feels: the entropy of their own prediction. Orange is what they actually pay: the cross-entropy against what people really order.</p>
+  <div class="legend"><span><i class="sq" style="background:var(--grey)"></i>Felt uncertainty, H(Q)</span><span><i class="sq" style="background:var(--orange)"></i>Real cost, H(P, Q)</span><span><i class="dash"></i>A coin flip, 1 bit</span></div>
+  <svg id="svgA" viewBox="0 0 640 300" role="img" aria-label="Felt uncertainty and real cost in bits for four observers"></svg>
+  <div class="slider">Real difference: pineapple-leaners are <b class="num" id="aD1"></b> of cat people (A) and <b class="num" id="aD2"></b> of dog people (B)
+    <input type="range" id="aD" min="0" max="80" step="2" value="10" aria-label="Real difference between groups"></div>
+  <div class="slider">The stereotyper believes it is <b class="num" id="aS1"></b> of A and <b class="num" id="aS2"></b> of B
+    <input type="range" id="aS" min="0" max="98" step="2" value="80" aria-label="Believed difference between groups"></div>
+  <div class="slider">How consistent people are: a pineapple-leaner orders it <b class="num" id="aC1"></b> of the time
+    <input type="range" id="aC" min="50" max="99" step="1" value="85" aria-label="Consistency of individuals"></div>
+  <div class="outs">
+    <div class="out"><div class="k">What the group really tells you, I(X;G)</div><div class="v blue" id="oAa"></div></div>
+    <div class="out"><div class="k">The stereotyper feels</div><div class="v" id="oAb"></div></div>
+    <div class="out"><div class="k">The stereotyper pays</div><div class="v orange" id="oAc"></div></div>
+    <div class="out"><div class="k">Knowing the person pays</div><div class="v blue" id="oAd"></div></div>
+  </div>
+  <div class="math" id="mA"></div>
+  <figcaption>X is the order, G the pet and T the person's own leaning. Felt = −Σ Q log₂ Q, averaged over strangers. Real = −Σ P log₂ Q. “Knows the person” predicts from T. Numbers are illustrative. No pets were surveyed.</figcaption>
+  <div class="tip" id="tipA"></div>
+</figure>
+
+<p><b>The lesson:</b> the stereotyper is the only observer whose bars split apart. It has the shortest grey bar of anyone meeting a stranger, and the tallest orange one. It feels like a psychic and performs worse than a coin. The fair generalizer barely moves from 1 bit, because whether you own a cat or a dog says almost nothing about your pizza. Real certainty sits on the far right, and the only way to get there is the radical act of talking to the person.</p>
+
+<figure id="figS">
+  <h3>Where a generalization becomes a stereotype</h3>
+  <p class="sub">A simpler setup: pineapple rates differ a little between cat people (A) and dog people (B). Slide the gap the believer has learned. Up to the break-even point the belief still beats ignoring pets entirely. Past it, the belief is a stereotype.</p>
+  <div class="controls" data-group="presetS">
+    <button data-v="ignore">Ignore the group</button>
+    <button data-v="real">Believe the real gap</button>
+    <button data-v="strong">Ingrained stereotype</button>
+  </div>
+  <div class="legend"><span><i style="background:var(--orange)"></i>Cost of the belief (cross-entropy)</span><span><i class="dash"></i>Ignoring the group, H(X)</span><span><i style="background:var(--blue)"></i>Best possible with the group, H(X | C)</span></div>
+  <svg id="svgS" viewBox="0 0 640 290" role="img" aria-label="Cost in bits of a believed gap between two groups, against the size of the believed gap"></svg>
+  <div class="slider">Real gap: A orders pineapple <b class="num" id="dA">52%</b>, B <b class="num" id="dB">48%</b>
+    <input type="range" id="dS" min="0" max="60" step="1" value="4" aria-label="Real gap between groups in percentage points"></div>
+  <div class="slider">Gap the believer has learned: A <b class="num" id="gA">90%</b>, B <b class="num" id="gB">10%</b>
+    <input type="range" id="gS" min="0" max="98" step="1" value="80" aria-label="Believed gap between groups in percentage points"></div>
+  <div class="outs">
+    <div class="out"><div class="k">What the group really tells you, I(X;C)</div><div class="v blue" id="oSa"></div></div>
+    <div class="out"><div class="k">Cost of the belief per person met</div><div class="v orange" id="oSb"></div></div>
+    <div class="out"><div class="k">Extra cost vs ignoring the group</div><div class="v" id="oSc"></div></div>
+    <div class="out"><div class="k">Surprise when a dog person orders pineapple</div><div class="v" id="oSd"></div></div>
+  </div>
+  <div class="math" id="mS"></div>
+  <figcaption>X is the trait and C is the group. H(X|C) = ½H₂(p<sub>A</sub>) + ½H₂(p<sub>B</sub>). Cost of the belief = H(X|C) + ½D<sub>KL</sub>(P<sub>A</sub>‖Q<sub>A</sub>) + ½D<sub>KL</sub>(P<sub>B</sub>‖Q<sub>B</sub>). Numbers are illustrative.</figcaption>
+  <div class="tip" id="tipS"></div>
+</figure>
+
+<p><b>The line, drawn precisely:</b> a generalization pays for itself only while its error, in bits, is smaller than the information the group really carries. Pets carry about a thousandth of a bit about pizza, so the room for error is one thousandth of a bit. Most stereotypes blow through that budget before lunch.</p>
+
+<hr>
+
+<h2 id="context">Why do friends stereotype the person who isn't in the room?</h2>
+<p>Because of context. Friends have years of it about each other, so nobody in the room gets reduced to a label. The third person, the one being talked about, is the opposite: all you have is their group. With no individual context, the label is the only thing left to predict from, so the stereotype does all the work. The fix is the same as everywhere else on this page: more context about the person. Here is how fast that works.</p>
+<p>Now the stranger stops being a stranger. You share a pizza, then another. Each meeting adds context about the <i>person</i>, not their pet. Every observer updates with Bayes' rule, except one, who has seen this person order pineapple eleven times and still insists it is a phase.</p>
+
+<!-- ───── Figure B: more context ───── -->
+<figure id="figB">
+  <h3>Meeting the same person again and again</h3>
+  <p class="sub">Average cost of predicting someone's next order after you've watched n of their earlier ones. Uses the settings above.</p>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Fair generalizer, updates</span><span><i style="background:var(--orange)"></i>Stereotyper, updates</span><span><i class="dash" style="background:repeating-linear-gradient(90deg,var(--orange) 0 4px,transparent 4px 7px)!important"></i>Stereotyper, never updates</span><span><i class="dash"></i>Actually knows them</span></div>
+  <svg id="svgB" viewBox="0 0 640 290" role="img" aria-label="Prediction cost in bits against number of meetings for four observers"></svg>
+  <div class="outs">
+    <div class="out"><div class="k">Stereotyper who updates: total extra bits over 20 pizzas</div><div class="v orange" id="oBa"></div></div>
+    <div class="out"><div class="k">Stereotyper who never updates: total extra bits</div><div class="v" id="oBb"></div></div>
+    <div class="out"><div class="k">Fair generalizer: total extra bits</div><div class="v blue" id="oBc"></div></div>
+  </div>
+  <div class="math" id="mB"></div>
+  <figcaption>Extra bits = cost above knowing the person, summed over meetings 0–19. Each observer starts from their own belief about how many pineapple-leaners each group has, then updates on the person's orders. The rigid one keeps predicting from the pet.</figcaption>
+  <div class="tip" id="tipB"></div>
+</figure>
+
+<p><b>The lesson, part one:</b> individual context swamps group context. A few pizzas in, the fair generalizer and the updating stereotyper agree. Once you know who someone is, their pet adds exactly nothing: in this model <i>I</i>(<i>X</i>;<i>G</i> | <i>T</i>) = 0. Information theory, it turns out, endorses getting to know people.</p>
+<p><b>Part two:</b> a stereotype held loosely has a bounded cost. Over all meetings, ever, it can cost at most log₂(1/prior) extra bits. A stereotype held rigidly pays its KL divergence again at every meeting, forever, like a subscription you forgot to cancel. Having a prior is fine. Everyone starts somewhere. Refusing to update it is where the cost comes from.</p>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const S = (tag, a = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const log2 = x => Math.log(x) / Math.LN2;
+  const H2 = p => (p <= 0 || p >= 1) ? 0 : -p*log2(p) - (1-p)*log2(1-p);
+  const bits = (v, d = 2) => v === Infinity ? '∞ bits' : `${v.toFixed(d)} bit${Math.abs(v - 1) < 1e-9 ? '' : 's'}`;
+  const tex = (str) => { try { return katex.renderToString(str, {displayMode:true, throwOnError:false}); } catch (e) { return '<code>' + str + '</code>'; } };
+  const n3 = v => v.toFixed(3), n2 = v => v.toFixed(2);
+  const pct = p => (p < 0.1 && p > 0 ? (p*100).toFixed(1) : Math.round(p*100)) + '%';
+
+  function tipAt(tip, fig, svg, x, y, html){
+    const r = svg.getBoundingClientRect(), fr = fig.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    tip.innerHTML = html; tip.style.opacity = 1;
+    let left = r.left - fr.left + x * r.width / vb.width + 12, top = r.top - fr.top + y * r.height / vb.height - 10;
+    const w = tip.offsetWidth;
+    if (left + w > fr.width) left -= w + 24;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  const svgX = (svg, e) => (e.clientX - svg.getBoundingClientRect().left) * svg.viewBox.baseVal.width / svg.getBoundingClientRect().width;
+  const svgY = (svg, e) => (e.clientY - svg.getBoundingClientRect().top) * svg.viewBox.baseVal.height / svg.getBoundingClientRect().height;
+  function toggles(group, onPick){
+    const btns = [...document.querySelectorAll(`[data-group="${group}"] button`)];
+    btns.forEach(b => b.addEventListener('click', () => { btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.dataset.v); }));
+    return v => btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
+  }
+  function axes(g, m, iw, ih, yTicks, yFmt, xTicks, xFmt, X, Y, xTitle){
+    yTicks.forEach(t => {
+      S('line', {x1:m.l, x2:m.l+iw, y1:Y(t), y2:Y(t), stroke:'var(--grid)'}, g);
+      S('text', {x:m.l-8, y:Y(t)+4, 'text-anchor':'end'}, g).textContent = yFmt(t);
+    });
+    S('line', {x1:m.l, x2:m.l+iw, y1:m.t+ih, y2:m.t+ih, stroke:'var(--axis)'}, g);
+    xTicks.forEach(t => S('text', {x:X(t), y:m.t+ih+18, 'text-anchor':'middle'}, g).textContent = xFmt(t));
+    if (xTitle) S('text', {x:m.l+iw/2, y:m.t+ih+36, 'text-anchor':'middle'}, g).textContent = xTitle;
+  }
+  const pathOf = (f, x0, x1, X, Y, n = 300, ymax = Infinity) => {
+    let d = '', pen = false;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n, y = f(x);
+      if (!isFinite(y) || y > ymax) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1); pen = true;
+    }
+    return d;
+  };
+
+  /* ───────── Figure L: bits vs probability ───────── */
+  (() => {
+    const svg = document.getElementById('svgL'), fig = document.getElementById('figL'), tip = document.getElementById('tipL');
+    const slider = document.getElementById('pL');
+    const W = 640, Ht = 300, m = {l:58, r:30, t:16, b:44}, iw = W-m.l-m.r, ih = Ht-m.t-m.b;
+    const PMIN = 0.001, YMAX = 10;
+    let p = 0.25, scale = 'lin', drag = false;
+    const X = x => scale === 'lin' ? m.l + x*iw : m.l + (Math.log10(x) - Math.log10(PMIN)) / -Math.log10(PMIN) * iw;
+    const Xinv = px => { const f = Math.min(1, Math.max(0, (px - m.l) / iw)); return scale === 'lin' ? Math.max(PMIN, f) : Math.pow(10, Math.log10(PMIN) * (1 - f)); };
+    const Y = y => m.t + (1 - Math.min(y, YMAX)/YMAX) * ih;
+    const f = x => -log2(x);
+    const fromSlider = v => Math.pow(10, Math.log10(PMIN) * (1 - v/1000));
+    const toSlider = x => Math.round(1000 * (1 - Math.log10(x) / Math.log10(PMIN)));
+    const refs = [
+      {p:1/2,    t:'coin flip: 1 bit'},
+      {p:1/6,    t:'die roll: 2.58 bits'},
+      {p:1/26,   t:'random letter: 4.7 bits'},
+      {p:1/1000, t:'one in a thousand: 10 bits'},
+    ];
+    function draw(){
+      const narrow = svg.getBoundingClientRect().width < 520;
+      svg.innerHTML = '';
+      const g = S('g', {}, svg);
+      const xt = scale === 'lin' ? [PMIN, .25, .5, .75, 1] : [0.001, 0.01, 0.1, 1];
+      axes(g, m, iw, ih, [0, 2, 4, 6, 8, 10], t => t === 10 && !narrow ? '10 bits' : String(t), xt,
+           t => pct(t === PMIN && scale === 'lin' ? 0 : t), X, Y, 'Probability it happens, p');
+      let d = '';
+      for (let i = 0; i <= 500; i++) {
+        const x = scale === 'lin' ? PMIN + (1 - PMIN) * Math.pow(i/500, 2) : Math.pow(10, Math.log10(PMIN)*(1 - i/500));
+        d += (d ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(f(x)).toFixed(1);
+      }
+      S('path', {d, fill:'none', stroke:'var(--orange)', 'stroke-width':2.5}, g);
+      refs.forEach((r, i) => {
+        if (scale === 'lin' && r.p < 0.02) return;
+        S('circle', {cx:X(r.p), cy:Y(f(r.p)), r:3.5, fill:'var(--grey)'}, g);
+        const below = r.p === 1/2, right = !below;
+        S('text', {x:X(r.p) + (right ? 8 : -8), y:Y(f(r.p)) + (below ? 18 : -8), 'text-anchor': right ? 'start' : 'end', class:'small'}, g).textContent = r.t;
+      });
+      S('text', {x:X(1) - 6, y:Y(scale === 'log' ? 5 : 3.2), 'text-anchor':'end', class:'small'}, g).textContent = 'certain: 0 bits ↓';
+      S('line', {x1:X(p), x2:X(p), y1:Y(f(p)), y2:m.t+ih, stroke:'var(--orange)', 'stroke-dasharray':'3 3'}, g);
+      S('circle', {cx:X(p), cy:Y(f(p)), r:6.5, fill:'var(--orange)', stroke:'var(--bg)', 'stroke-width':2}, g);
+      const hl = S('line', {y1:m.t, y2:m.t+ih, stroke:'var(--muted)', opacity:0}, g);
+      S('rect', {x:m.l, y:m.t, width:iw, height:ih, fill:'transparent', style:'cursor:crosshair'}, g);
+      svg.onpointerleave = () => { tip.style.opacity = 0; hl.setAttribute('opacity', 0); };
+      svg.onpointermove = e => {
+        const x = Xinv(svgX(svg, e));
+        if (drag) return set(x);
+        hl.setAttribute('x1', X(x)); hl.setAttribute('x2', X(x)); hl.setAttribute('opacity', .5);
+        tipAt(tip, fig, svg, X(x), svgY(svg, e), `p: <b>${pct(x)}</b><br>Costs: <b>${bits(f(x))}</b>`);
+      };
+      svg.onpointerdown = e => { drag = true; svg.setPointerCapture(e.pointerId); tip.style.opacity = 0; set(Xinv(svgX(svg, e))); };
+      svg.onpointerup = () => { drag = false; };
+    }
+    function set(x){
+      p = Math.min(1, Math.max(PMIN, x));
+      slider.value = toSlider(p);
+      document.getElementById('pLlab').textContent = pct(p);
+      const b = f(p), n = 1/p;
+      document.getElementById('oLa').textContent = bits(b);
+      document.getElementById('oLb').textContent = (b < 0.005 ? 'nothing at all' : `${b < 10 ? b.toFixed(1) : Math.round(b)} coin flip${Math.abs(b - 1) < .05 ? '' : 's'} in a row`);
+      document.getElementById('oLc').textContent = (n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString('en')) + ' equal options';
+      const ps = p < 0.01 ? p.toFixed(4) : n3(p);
+      document.getElementById('mL').innerHTML = '<div class="k">Worked out</div>' +
+        tex(`\\begin{aligned} I &= -\\log_2 p = -\\log_2 ${ps} = \\mathbf{${n2(b)}}\\ \\text{bits}\\\\ p &= 2^{-I} = 2^{-${n2(b)}} = ${ps} \\end{aligned}`) +
+        '<div class="k">Each extra bit halves the probability. Two independent surprises cost their sum:</div>' +
+        tex(`-\\log_2(p\\,q) = (-\\log_2 p) + (-\\log_2 q)`);
+      draw();
+    }
+    slider.addEventListener('input', () => set(fromSlider(+slider.value)));
+    toggles('scaleL', v => { scale = v; draw(); });
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 150); });
+    set(0.25);
+  })();
+
+  /* ───────── Figure E: probability as area (treemap + pizza + entropy bar) ───────── */
+  (() => {
+    const svg = document.getElementById('svgE'), fig = document.getElementById('figE'), tip = document.getElementById('tipE');
+    const slider = document.getElementById('tE');
+    const names = ['margherita', 'pepperoni', 'pineapple', 'mushroom', 'four cheese', 'veggie', 'BBQ chicken', 'kebab pizza'];
+    const N = names.length, HMAX = log2(N), MIN = 0.003;
+    const col = i => `var(--c${i+1})`;
+    const norm = a => { const t = a.reduce((x, y) => x + y, 0); return a.map(v => v / t); };
+    const fromT = t => norm(names.map((_, i) => Math.exp(-4 * (1 - t) * (1 - t) * i)));
+    const presets = {
+      even: Array(N).fill(1/N),
+      two:  norm([.42, .42, .03, .03, .03, .03, .02, .02]),
+      lop:  fromT(0.35),
+      sure: norm([.979, .003, .003, .003, .003, .003, .003, .003]),
+    };
+    let P = presets.even.slice(), shown = P.slice(), anim = 0, drag = null;
+    const W = 640, x0 = 12, Rr = 98, pcx = W - 12 - Rr, yB = 8, hB = 200, pcy = yB + hB/2;
+    const tmW = pcx - Rr - 28 - x0, bw = W - 24, yE = 268, hE = 24;
+    const H = p => p.reduce((a, q) => a + (q > 0 ? -q*log2(q) : 0), 0);
+
+    // ordered binary treemap: fixed split structure (4|4, 2|2, 1|1) keeps blocks in place while they resize
+    function treemap(idx, p, x, y, w, h, out){
+      if (idx.length === 1) { out[idx[0]] = {x, y, w, h}; return out; }
+      const mid = idx.length / 2, L = idx.slice(0, mid), Rg = idx.slice(mid);
+      const sL = L.reduce((a, i) => a + p[i], 0), sR = Rg.reduce((a, i) => a + p[i], 0), f = sL / (sL + sR);
+      if (w >= h) { treemap(L, p, x, y, w*f, h, out); treemap(Rg, p, x + w*f, y, w*(1-f), h, out); }
+      else        { treemap(L, p, x, y, w, h*f, out); treemap(Rg, p, x, y + h*f, w, h*(1-f), out); }
+      return out;
+    }
+
+    function draw(p){
+      const narrow = svg.getBoundingClientRect().width < 520;
+      svg.innerHTML = '';
+      const g = S('g', {}, svg);
+      const rects = treemap([...Array(N).keys()], p, x0, yB, tmW, hB, []);
+      const gp = 1.5;
+      rects.forEach((r, i) => {
+        const x = r.x + gp, y = r.y + gp, w = Math.max(0, r.w - 2*gp), h = Math.max(0, r.h - 2*gp), b = -log2(p[i]);
+        const blk = S('rect', {x, y, width:w, height:h, rx:Math.min(5, w/2, h/2), fill:col(i), style:'cursor:ns-resize'}, g);
+        const big = narrow ? (w > 120 && h > 80) : (w > 78 && h > 62), mid = narrow ? (w > 70 && h > 26) : (w > 44 && h > 20);
+        if (big) {
+          const lh = narrow ? 21 : 17;
+          S('text', {x:x + 8, y:y + 18, class:'ptxt b'}, g).textContent = names[i];
+          S('text', {x:x + 8, y:y + 18 + lh, class:'ptxt'}, g).textContent = pct(p[i]);
+          S('text', {x:x + 8, y:y + 18 + 2*lh, class:'ptxt'}, g).textContent = bits(b, 1);
+        } else if (mid) {
+          S('text', {x:x + 5, y:y + 15, class:'ptxt small'}, g).textContent = pct(p[i]);
+        }
+        blk.addEventListener('pointerdown', e => {
+          drag = {i, y0:svgY(svg, e), P0:P.slice()}; svg.setPointerCapture(e.pointerId); tip.style.opacity = 0; anim++;
+        });
+        blk.addEventListener('pointermove', e => { if (drag) return; tipAt(tip, fig, svg, x + w/2, y + h/2,
+          `<span class="sw" style="background:${col(i)}"></span><b>${names[i]}</b><br>Probability (area): <b>${pct(p[i])}</b><br>Cost if it happens: <b>${bits(b)}</b><br>Adds to entropy: <b>${(p[i]*b).toFixed(3)} bits</b>`); });
+        blk.addEventListener('pointerleave', () => { if (!drag) tip.style.opacity = 0; });
+      });
+      // pizza: same probabilities, same colours
+      S('circle', {cx:pcx, cy:pcy, r:Rr + 5, fill:'#d4a056'}, g);
+      S('circle', {cx:pcx, cy:pcy, r:Rr, fill:'var(--bg)'}, g);
+      let ang = -Math.PI/2;
+      p.forEach((q, i) => {
+        const a0 = ang, a1 = ang + q*2*Math.PI; ang = a1;
+        const large = (a1 - a0) > Math.PI ? 1 : 0;
+        const d = q > 0.9999 ? `M${pcx - Rr},${pcy} a${Rr},${Rr} 0 1 0 ${2*Rr},0 a${Rr},${Rr} 0 1 0 ${-2*Rr},0` :
+          `M${pcx},${pcy} L${pcx + Rr*Math.cos(a0)},${pcy + Rr*Math.sin(a0)} A${Rr},${Rr} 0 ${large} 1 ${pcx + Rr*Math.cos(a1)},${pcy + Rr*Math.sin(a1)} Z`;
+        const sl = S('path', {d, fill:col(i), stroke:'var(--bg)', 'stroke-width':1.5, 'stroke-linejoin':'round'}, g);
+        const m2 = (a0 + a1)/2;
+        if (a1 - a0 > 0.45) S('text', {x:pcx + Rr*.62*Math.cos(m2), y:pcy + Rr*.62*Math.sin(m2) + 4, 'text-anchor':'middle', class:'ptxt small'}, g).textContent = pct(q);
+        sl.addEventListener('pointermove', () => tipAt(tip, fig, svg, pcx + Rr*Math.cos(m2), pcy + Rr*Math.sin(m2),
+          `<span class="sw" style="background:${col(i)}"></span><b>${names[i]}</b><br>Slice of the pizza: <b>${pct(q)}</b><br>Cost if it happens: <b>${bits(-log2(q))}</b>`));
+        sl.addEventListener('pointerleave', () => tip.style.opacity = 0);
+      });
+      S('text', {x:pcx, y:yB + hB + 24, 'text-anchor':'middle', class:'small'}, g).textContent = 'same odds, as a pizza';
+      // entropy bar: each order's p·log2(1/p), stacked, in its own colour
+      S('text', {x:x0, y:yE - 10}, g).textContent = narrow ? 'Entropy: probability × bits, stacked' : 'Entropy = each order\'s probability × its bits, stacked';
+      S('rect', {x:x0, y:yE, width:bw, height:hE, rx:4, fill:'var(--grid)'}, g);
+      let acc = 0;
+      p.forEach((q, i) => {
+        const c = q > 0 ? -q*log2(q) : 0, w = c / HMAX * bw;
+        if (w > 0.4) {
+          const seg = S('rect', {x:x0 + acc, y:yE, width:Math.max(0, w - (i < N-1 ? 1.5 : 0)), height:hE, fill:col(i)}, g);
+          seg.addEventListener('pointermove', () => tipAt(tip, fig, svg, x0 + acc + w/2, yE, `<span class="sw" style="background:${col(i)}"></span><b>${names[i]}</b> adds <b>${c.toFixed(3)} bits</b>`));
+          seg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+        }
+        acc += w;
+      });
+      [0, 1, 2, 3].forEach(t => {
+        const x = x0 + t / HMAX * bw;
+        S('line', {x1:x, x2:x, y1:yE + hE, y2:yE + hE + 5, stroke:'var(--axis)'}, g);
+        S('text', {x, y:yE + hE + 19, 'text-anchor': t === 0 ? 'start' : t === 3 ? 'end' : 'middle'}, g).textContent = t === 3 ? '3 bits (max)' : t + (t === 1 ? ' bit' : ' bits');
+      });
+      const xh = x0 + H(p) / HMAX * bw;
+      S('line', {x1:xh, x2:xh, y1:yE - 4, y2:yE + hE + 4, stroke:'var(--fg)', 'stroke-width':2}, g);
+    }
+
+    // drag a block up (more likely) or down (rarer); the others share what's left in proportion
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const f = Math.pow(2, (drag.y0 - svgY(svg, e)) / 45);
+      const pi = Math.min(1 - MIN*(N-1), Math.max(MIN, drag.P0[drag.i] * f));
+      const rest = 1 - drag.P0[drag.i];
+      P = drag.P0.map((q, j) => j === drag.i ? pi : Math.max(MIN, q * (1 - pi) / rest));
+      P = norm(P); shown = P.slice();
+      mark(null); readouts(); draw(P);
+    });
+    const endDrag = () => { drag = null; };
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+
+    function animateTo(p1){
+      const p0 = shown.slice(), t0 = performance.now(), D = 420, id = ++anim;
+      const step = now => {
+        if (id !== anim) return;
+        const t = Math.min(1, (now - t0) / D), e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+        shown = p0.map((v, i) => v + (p1[i] - v) * e);
+        draw(shown);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    function readouts(){
+      const h = H(P), top = P.indexOf(Math.max(...P)), tied = Math.max(...P) - Math.min(...P) < 1e-3;
+      document.getElementById('oEa').textContent = `${h.toFixed(2)} of 3 bits`;
+      document.getElementById('oEb').textContent = tied ? `all tied, ${pct(P[0])} each` : `${names[top]}, ${pct(P[top])}`;
+      const n = Math.pow(2, h);
+      document.getElementById('oEc').textContent = `${n < 10 ? n.toFixed(1) : Math.round(n)} orders`;
+      document.getElementById('oEd').textContent = `≈ ${Math.round(100*h)} bits`;
+      document.getElementById('tElab').textContent = h > 2.95 ? 'politically correct: assuming nothing (maximum entropy)' : h > 2.2 ? 'a few assumptions' : h > 1.2 ? 'leaning on stereotypes' : h > 0.4 ? 'mostly stereotyping' : 'full stereotype: everyone orders the same';
+      const terms = P.map(q => `${q < 0.01 ? q.toFixed(3) : n2(q)}\\cdot${(-log2(q)).toFixed(1)}`);
+      document.getElementById('mE').innerHTML = '<div class="k">Worked out: probability × bits, for each order</div><div class="eq">' +
+        tex(`\\begin{aligned} H &= \\textstyle\\sum_x p(x)\\log_2\\frac{1}{p(x)}\\\\ &= ${terms.slice(0, 4).join(' + ')}\\\\ &\\quad + ${terms.slice(4).join(' + ')}\\\\ &= \\mathbf{${h.toFixed(3)}}\\ \\text{bits} \\le \\log_2 8 = 3 \\end{aligned}`) +
+        tex(`\\text{storage for 100 strangers} \\approx 100 \\times H = 100 \\times ${h.toFixed(3)} = ${Math.round(100*h)}\\ \\text{bits}`) + '</div>';
+    }
+    function setP(p, animate){ P = p.slice(); readouts(); animate ? animateTo(P) : (shown = P.slice(), draw(P)); }
+    const mark = toggles('presetE', v => { if (v === 'even') slider.value = 100; setP(presets[v], true); });
+    slider.addEventListener('input', () => { mark(+slider.value === 100 ? 'even' : null); setP(fromT(+slider.value / 100), false); });
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => draw(shown), 150); });
+    mark('even'); setP(presets.even, false);
+  })();
+
+  /* ───────── Figure S: a stereotype in bits ───────── */
+  (() => {
+    const svg = document.getElementById('svgS'), fig = document.getElementById('figS'), tip = document.getElementById('tipS');
+    const dS = document.getElementById('dS'), gS = document.getElementById('gS');
+    let d = 0.04, g = 0.80, drag = false;
+    const W = 640, Ht = 290, m = {l:46, r:20, t:14, b:44}, iw = W-m.l-m.r, ih = Ht-m.t-m.b, YMAX = 3.5, GMAX = 0.98;
+    const X = v => m.l + v/GMAX * iw, Y = v => m.t + (1 - Math.min(v, YMAX)/YMAX) * ih;
+    // by symmetry pB = 1 - pA and qB = 1 - qA, so both groups cost the same
+    const ce = (dd, gg) => { const p = .5 + dd/2, q = .5 + gg/2; return -p*log2(q) - (1-p)*log2(1-q); };
+    const breakEven = () => {
+      if (ce(d, GMAX) <= 1) return null;
+      let lo = Math.max(d, 1e-6), hi = GMAX;
+      for (let k = 0; k < 60; k++) { const mid = (lo + hi)/2; (ce(d, mid) > 1 ? hi = mid : lo = mid); }
+      return (lo + hi)/2;
+    };
+    const markPreset = toggles('presetS', v => set(d, v === 'ignore' ? 0 : v === 'real' ? d : 0.80, false));
+    function draw(){
+      svg.innerHTML = '';
+      const g0 = S('g', {}, svg);
+      axes(g0, m, iw, ih, [0, 1, 2, 3], t => t === 3 ? '3 bits' : String(t), [0, .2, .4, .6, .8, GMAX],
+           t => t === GMAX ? '98' : String(Math.round(t*100)), X, Y, 'Believed gap between A and B (percentage points)');
+      const HXC = H2(.5 + d/2);
+      S('line', {x1:m.l, x2:m.l+iw, y1:Y(1), y2:Y(1), stroke:'var(--grey)', 'stroke-width':2, 'stroke-dasharray':'5 4'}, g0);
+      S('line', {x1:m.l, x2:m.l+iw, y1:Y(HXC), y2:Y(HXC), stroke:'var(--blue)', 'stroke-width':2}, g0);
+      S('text', {x:m.l+6, y:Y(HXC)+18, 'text-anchor':'start'}, g0).textContent =
+        Math.abs(1 - HXC) < 0.02 ? `blue and dashed lines are ${(1 - HXC).toFixed(4)} bits apart` : `gap = I(X;C) = ${(1 - HXC).toFixed(3)} bits`;
+      let path = '';
+      for (let i = 0; i <= 300; i++) { const gg = GMAX*i/300; path += (i ? 'L' : 'M') + X(gg).toFixed(1) + ',' + Y(ce(d, gg)).toFixed(1); }
+      S('path', {d:path, fill:'none', stroke:'var(--orange)', 'stroke-width':2.5}, g0);
+      // real gap marker
+      S('line', {x1:X(d), x2:X(d), y1:Y(HXC) - 4, y2:m.t+ih, stroke:'var(--blue)', 'stroke-dasharray':'2 3'}, g0);
+      S('text', {x:X(d) + 6, y:m.t+ih-8, 'text-anchor':'start'}, g0).textContent = 'real gap';
+      // break-even marker
+      const be = breakEven();
+      if (be !== null) {
+        S('circle', {cx:X(be), cy:Y(1), r:4, fill:'var(--bg)', stroke:'var(--fg)', 'stroke-width':1.5}, g0);
+        S('text', {x:X(be) + (be < .3 ? 8 : -8), y:Y(1) - 10, 'text-anchor': be < .3 ? 'start' : 'end', class:'lab'}, g0).textContent =
+          `break-even: ${Math.round(be*100)} points`;
+      }
+      // current belief
+      S('line', {x1:X(g), x2:X(g), y1:Y(ce(d, g)), y2:m.t+ih, stroke:'var(--orange)', 'stroke-dasharray':'3 3'}, g0);
+      S('circle', {cx:X(g), cy:Y(ce(d, g)), r:6, fill:'var(--orange)', stroke:'var(--bg)', 'stroke-width':2}, g0);
+      const hl = S('line', {y1:m.t, y2:m.t+ih, stroke:'var(--muted)', opacity:0}, g0);
+      S('rect', {x:m.l, y:m.t, width:iw, height:ih, fill:'transparent', style:'cursor:crosshair'}, g0);
+      const toG = e => Math.min(GMAX, Math.max(0, (svgX(svg, e) - m.l) / iw * GMAX));
+      svg.onpointerleave = () => { tip.style.opacity = 0; hl.setAttribute('opacity', 0); };
+      svg.onpointermove = e => {
+        const gg = toG(e);
+        if (drag) return set(d, gg, true);
+        hl.setAttribute('x1', X(gg)); hl.setAttribute('x2', X(gg)); hl.setAttribute('opacity', .5);
+        const c = ce(d, gg);
+        tipAt(tip, fig, svg, X(gg), svgY(svg, e), `Believed: A <b>${Math.round(50+gg*50)}%</b>, B <b>${Math.round(50-gg*50)}%</b><br>` +
+          `<span class="sw" style="background:var(--orange)"></span>Cost: <b>${c.toFixed(3)} bits</b><br>vs ignoring the group: <b>${c >= 1 ? '+' : '−'}${Math.abs(c-1).toFixed(3)} bits</b>`);
+      };
+      svg.onpointerdown = e => { drag = true; svg.setPointerCapture(e.pointerId); tip.style.opacity = 0; set(d, toG(e), true); };
+      svg.onpointerup = () => { drag = false; };
+    }
+    function set(dd, gg, manual){
+      d = Math.round(Math.min(.6, Math.max(0, dd))*100)/100;
+      g = Math.round(Math.min(GMAX, Math.max(0, gg))*100)/100;
+      dS.value = Math.round(d*100); gS.value = Math.round(g*100);
+      if (manual) markPreset(g === 0 ? 'ignore' : g === d ? 'real' : null);
+      const pA = .5 + d/2, pB = .5 - d/2, qA = .5 + g/2, qB = .5 - g/2;
+      document.getElementById('dA').textContent = Math.round(pA*100) + '%'; document.getElementById('dB').textContent = Math.round(pB*100) + '%';
+      document.getElementById('gA').textContent = Math.round(qA*100) + '%'; document.getElementById('gB').textContent = Math.round(qB*100) + '%';
+      const HX = 1, HXC = H2(pA), I = HX - HXC, C = ce(d, g), E = C - HXC;
+      const fmtI = v => v < 0.01 ? v.toFixed(4) : v.toFixed(3);
+      document.getElementById('oSa').textContent = fmtI(I) + ' bits';
+      document.getElementById('oSb').textContent = C.toFixed(3) + ' bits';
+      document.getElementById('oSc').textContent = (C >= HX ? '+' : '−') + Math.abs(C - HX).toFixed(3) + ' bits';
+      document.getElementById('oSd').textContent = bits(-log2(qB));
+      const kl = (p, q) => p*log2(p/q) + (1-p)*log2((1-p)/(1-q));
+      document.getElementById('mS').innerHTML = '<div class="k">Worked out at the current settings</div>' + '<div class="eq">' +
+        tex(`\\begin{aligned} H(X) &= H_2\\big(\\tfrac12 ${n2(pA)} + \\tfrac12 ${n2(pB)}\\big) = H_2(0.50) = 1.000\\ \\text{bits}\\\\ H(X\\mid C) &= \\tfrac12 H_2(${n2(pA)}) + \\tfrac12 H_2(${n2(pB)}) = ${n3(HXC)}\\ \\text{bits}\\\\ I(X;C) &= H(X) - H(X\\mid C) = \\mathbf{${fmtI(I)}}\\ \\text{bits} \\end{aligned}`) +
+        tex(`\\begin{aligned} \\text{cost} &= \\tfrac12\\big[-${n2(pA)}\\log_2 ${n2(qA)} - ${n2(1-pA)}\\log_2 ${n2(1-qA)}\\big] + \\tfrac12\\big[-${n2(pB)}\\log_2 ${n2(qB)} - ${n2(1-pB)}\\log_2 ${n2(1-qB)}\\big]\\\\ &= ${n3(C)}\\ \\text{bits}\\\\ &= H(X\\mid C) + E,\\quad E = \\tfrac12 D_{\\mathrm{KL}}(P_A\\|Q_A) + \\tfrac12 D_{\\mathrm{KL}}(P_B\\|Q_B) = ${n3(kl(pA, qA))}\\ \\text{bits} \\end{aligned}`) +
+        tex(`E = ${n3(E)} \\;${E < I - 5e-6 ? '<' : '>'}\\; I(X;C) = ${fmtI(I)} \\quad\\Rightarrow\\quad \\text{${E < I - 5e-6 ? 'the belief beats ignoring the group' : (Math.abs(E - I) < 5e-6 ? 'break-even' : 'ignoring the group would be better')}}`) + '</div>';
+      draw();
+    }
+    dS.addEventListener('input', () => set(+dS.value/100, g, true));
+    gS.addEventListener('input', () => set(d, +gS.value/100, true));
+    markPreset('strong'); set(0.04, 0.80, false);
+  })();
+
+  /* ───────── Figures A & B: felt vs real, and more context ───────── */
+  (() => {
+    const st = { d:0.10, s:0.80, c:0.85 };
+    const NMAX = 20;
+    const binom = (() => { const C = [[1]]; for (let n = 1; n <= NMAX; n++) { C[n] = [1]; for (let k = 1; k < n; k++) C[n][k] = C[n-1][k-1] + C[n-1][k]; C[n][n] = 1; } return C; })();
+    const trueLean = g => g === 0 ? .5 + st.d/2 : .5 - st.d/2;           // P(leaner | group)
+    const priors = {
+      none:   () => .5,
+      fair:   g => trueLean(g),
+      stereo: g => g === 0 ? .5 + st.s/2 : .5 - st.s/2,
+    };
+    // predictive P(yes) after k yes out of n, prior pi on "leaner"
+    function pred(pi, k, n){
+      const c = st.c;
+      const lw = Math.log(pi) + k*Math.log(c) + (n-k)*Math.log(1-c);
+      const lv = Math.log(1-pi) + k*Math.log(1-c) + (n-k)*Math.log(c);
+      const mx = Math.max(lw, lv), w = Math.exp(lw - mx), v = Math.exp(lv - mx);
+      return (w*c + v*(1-c)) / (w + v);
+    }
+    // expected real cost and felt entropy for an observer at meeting n
+    function evalObs(prior, n, update){
+      let real = 0, felt = 0;
+      for (const g of [0, 1]) for (const t of [1, 0]) {
+        const pt = t ? trueLean(g) : 1 - trueLean(g), py = t ? st.c : 1 - st.c;
+        for (let k = 0; k <= n; k++) {
+          const w = .5 * pt * binom[n][k] * Math.pow(py, k) * Math.pow(1-py, n-k);
+          if (w === 0) continue;
+          const q = update ? pred(prior(g), k, n) : pred(prior(g), 0, 0);
+          real += w * (-py*log2(q) - (1-py)*log2(1-q));
+          felt += w * H2(q);
+        }
+      }
+      return {real, felt};
+    }
+    const floor = () => H2(st.c);
+    const fmtB = v => v.toFixed(3);
+    const pc = v => Math.round(v*100) + '%';
+
+    /* ── Figure A ── */
+    const svgA = document.getElementById('svgA'), figA = document.getElementById('figA'), tipA = document.getElementById('tipA');
+    function drawA(){
+      const narrow = svgA.getBoundingClientRect().width < 520;
+      const obs = [
+        {name:"Hasn't met anyone", short:'Nobody', sub:'no context',        ...evalObs(priors.none, 0, true)},
+        {name:'Fair generalizer',  short:'Fair', sub:'uses the real gap', ...evalObs(priors.fair, 0, true)},
+        {name:'Stereotyper',       short:'Stereo', sub:'uses the big gap',  ...evalObs(priors.stereo, 0, true)},
+        {name:'Actually knows them', short:'Knows', sub:'knows their leaning', real:floor(), felt:floor()},
+      ];
+      const W = 640, Ht = 300, m = {l:58, r:12, t:22, b:46}, iw = W-m.l-m.r, ih = Ht-m.t-m.b;
+      const top = Math.max(1.5, Math.ceil(Math.max(...obs.map(o => o.real)) * 2 + .2) / 2);
+      const Y = v => m.t + (1 - v/top) * ih, band = iw/4, bw = Math.min(46, band*.3), gap = 2;
+      svgA.innerHTML = '';
+      const g = S('g', {}, svgA);
+      for (let t = 0; t <= top + 1e-9; t += .5) {
+        S('line', {x1:m.l, x2:m.l+iw, y1:Y(t), y2:Y(t), stroke:'var(--grid)'}, g);
+        S('text', {x:m.l-8, y:Y(t)+4, 'text-anchor':'end'}, g).textContent = Math.abs(t - top) < 1e-9 && !narrow ? t + ' bits' : String(t);
+      }
+      S('line', {x1:m.l, x2:m.l+iw, y1:Y(1), y2:Y(1), stroke:'var(--grey)', 'stroke-width':1.5, 'stroke-dasharray':'5 4'}, g);
+      const bar = (x, v, fill) => { const h = Math.max(1, Y(0) - Y(v)), r = Math.min(4, h/2), y0 = Y(0), yt = y0 - h;
+        S('path', {d:`M${x},${y0} V${yt+r} Q${x},${yt} ${x+r},${yt} H${x+bw-r} Q${x+bw},${yt} ${x+bw},${yt+r} V${y0} Z`, fill}, g); };
+      obs.forEach((o, i) => {
+        const cx = m.l + band*(i + .5), xf = cx - bw - gap/2, xr = cx + gap/2;
+        bar(xf, o.felt, 'var(--grey)'); bar(xr, o.real, 'var(--orange)');
+        S('text', {x:xf + bw/2, y:Y(o.felt) - 6, 'text-anchor':'middle', class:'small'}, g).textContent = o.felt.toFixed(2);
+        S('text', {x:xr + bw/2, y:Y(o.real) - 6, 'text-anchor':'middle', class:'lab small'}, g).textContent = o.real.toFixed(2);
+        S('text', {x:cx, y:m.t+ih+20, 'text-anchor':'middle', class:'lab'}, g).textContent = narrow ? o.short : o.name;
+        if (!narrow) S('text', {x:cx, y:m.t+ih+35, 'text-anchor':'middle'}, g).textContent = o.sub;
+        const hit = S('rect', {x:cx - band/2, y:m.t, width:band, height:ih, fill:'transparent'}, g);
+        hit.addEventListener('pointermove', e => tipAt(tipA, figA, svgA, cx + bw, svgY(svgA, e),
+          `<b>${o.name}</b><br><span class="sw" style="background:var(--grey)"></span>Feels: <b>${fmtB(o.felt)} bits</b><br>` +
+          `<span class="sw" style="background:var(--orange)"></span>Pays: <b>${fmtB(o.real)} bits</b><br>Gap: <b>${(o.real - o.felt >= 0 ? '+' : '−') + Math.abs(o.real - o.felt).toFixed(3)} bits</b>`));
+        hit.addEventListener('pointerleave', () => tipA.style.opacity = 0);
+      });
+      S('line', {x1:m.l, x2:m.l+iw, y1:Y(0), y2:Y(0), stroke:'var(--axis)'}, g);
+
+      // outputs + math
+      const pA = .5 + st.d/2, c = st.c, yA = pA*c + (1-pA)*(1-c), qA = (.5 + st.s/2)*c + (.5 - st.s/2)*(1-c);
+      const I = 1 - H2(yA);
+      document.getElementById('oAa').textContent = (I < .01 ? I.toFixed(4) : I.toFixed(3)) + ' bits';
+      document.getElementById('oAb').textContent = obs[2].felt.toFixed(3) + ' bits';
+      document.getElementById('oAc').textContent = obs[2].real.toFixed(3) + ' bits';
+      document.getElementById('oAd').textContent = floor().toFixed(3) + ' bits';
+      document.getElementById('mA').innerHTML = '<div class="k">Worked out for a stranger from group A (B is the mirror image)</div><div class="eq">' +
+        tex(`\\begin{aligned} P(\\text{yes}\\mid A) &= P(\\text{leaner}\\mid A)\\,c + P(\\text{not}\\mid A)(1-c) = ${n2(pA)}\\cdot${n2(c)} + ${n2(1-pA)}\\cdot${n2(1-c)} = ${n3(yA)}\\\\ Q_{\\text{stereo}}(\\text{yes}\\mid A) &= ${n2(.5+st.s/2)}\\cdot${n2(c)} + ${n2(.5-st.s/2)}\\cdot${n2(1-c)} = ${n3(qA)} \\end{aligned}`) +
+        tex(`\\begin{aligned} \\text{feels: } H(Q) &= H_2(${n3(qA)}) = \\mathbf{${n3(obs[2].felt)}}\\ \\text{bits}\\\\ \\text{pays: } H(P,Q) &= -${n3(yA)}\\log_2 ${n3(qA)} - ${n3(1-yA)}\\log_2 ${n3(1-qA)} = \\mathbf{${n3(obs[2].real)}}\\ \\text{bits}\\\\ \\text{fair: } H(X\\mid G) &= H_2(${n3(yA)}) = ${n3(obs[1].real)} \\;\\Rightarrow\\; I(X;G) = 1 - ${n3(obs[1].real)} = ${I < .01 ? I.toFixed(4) : n3(I)}\\ \\text{bits}\\\\ \\text{knows them: } H(X\\mid T) &= H_2(${n2(c)}) = ${n3(floor())}\\ \\text{bits} \\end{aligned}`) + '</div>';
+    }
+
+    /* ── Figure B ── */
+    const svgB = document.getElementById('svgB'), figB = document.getElementById('figB'), tipB = document.getElementById('tipB');
+    function drawB(){
+      const narrow = svgB.getBoundingClientRect().width < 520;
+      const ns = [...Array(NMAX).keys()];
+      const series = [
+        {key:'fair',   name:'Fair generalizer, updates',   color:'var(--blue)',   dash:null, vals: ns.map(n => evalObs(priors.fair, n, true).real)},
+        {key:'stereo', name:'Stereotyper, updates',        color:'var(--orange)', dash:null, vals: ns.map(n => evalObs(priors.stereo, n, true).real)},
+        {key:'rigid',  name:'Stereotyper, never updates',  color:'var(--orange)', dash:'6 4', vals: ns.map(() => evalObs(priors.stereo, 0, false).real)},
+        {key:'floor',  name:'Actually knows them',         color:'var(--grey)',   dash:'4 4', vals: ns.map(() => floor())},
+      ];
+      const W = 640, Ht = 290, m = {l:58, r:118, t:14, b:44}, iw = W-m.l-m.r, ih = Ht-m.t-m.b;
+      const top = Math.max(1.5, Math.ceil(Math.max(...series.flatMap(s => s.vals)) * 2 + .2) / 2);
+      const X = n => m.l + n/(NMAX-1) * iw, Y = v => m.t + (1 - v/top) * ih;
+      svgB.innerHTML = '';
+      const g = S('g', {}, svgB);
+      const yt = []; for (let t = 0; t <= top + 1e-9; t += .5) yt.push(t);
+      axes(g, m, iw, ih, yt, t => Math.abs(t - top) < 1e-9 && !narrow ? t + ' bits' : String(t), [0, 5, 10, 15, 19], String, X, Y, 'Earlier orders you have seen, n');
+      series.forEach(s => {
+        const d = s.vals.map((v, n) => (n ? 'L' : 'M') + X(n).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
+        S('path', {d, fill:'none', stroke:s.color, 'stroke-width':2.2, ...(s.dash ? {'stroke-dasharray':s.dash} : {})}, g);
+      });
+      // end labels, nudged apart
+      const ends = series.map(s => ({s, y:Y(s.vals[NMAX-1])})).sort((a, b) => a.y - b.y);
+      const sep = narrow ? 20 : 14;
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < sep) ends[i].y = ends[i-1].y + sep;
+      const short = narrow ? {fair:'fair', stereo:'stereo', rigid:'rigid', floor:'knows'} : {fair:'fair, updates', stereo:'stereotype, updates', rigid:'stereotype, rigid', floor:'knows them'};
+      ends.forEach(e => S('text', {x:X(NMAX-1) + 8, y:e.y + 4, class:'lab small'}, g).textContent = short[e.s.key]);
+      const hl = S('line', {y1:m.t, y2:m.t+ih, stroke:'var(--muted)', opacity:0}, g);
+      S('rect', {x:m.l, y:m.t, width:iw, height:ih, fill:'transparent', style:'cursor:crosshair'}, g);
+      svgB.onpointerleave = () => { tipB.style.opacity = 0; hl.setAttribute('opacity', 0); };
+      svgB.onpointermove = e => {
+        const n = Math.round(Math.min(1, Math.max(0, (svgX(svgB, e) - m.l)/iw)) * (NMAX-1));
+        hl.setAttribute('x1', X(n)); hl.setAttribute('x2', X(n)); hl.setAttribute('opacity', .5);
+        tipAt(tipB, figB, svgB, X(n), svgY(svgB, e), `After <b>${n}</b> earlier order${n === 1 ? '' : 's'}<br>` +
+          series.map(s => `<span class="sw" style="background:${s.color}"></span>${s.name}: <b>${fmtB(s.vals[n])}</b>`).join('<br>'));
+      };
+      const extra = s => s.vals.reduce((a, v) => a + v - floor(), 0);
+      const exS = extra(series[1]), exR = extra(series[2]), exF = extra(series[0]);
+      document.getElementById('oBa').textContent = exS.toFixed(2) + ' bits';
+      document.getElementById('oBb').textContent = exR.toFixed(2) + ' bits';
+      document.getElementById('oBc').textContent = exF.toFixed(2) + ' bits';
+      // bound: E[log2 1/pi(t)]
+      let bound = 0;
+      for (const gg of [0, 1]) for (const t of [1, 0]) {
+        const pt = t ? trueLean(gg) : 1 - trueLean(gg), pi = t ? priors.stereo(gg) : 1 - priors.stereo(gg);
+        bound += .5 * pt * -log2(pi);
+      }
+      const perMeet = series[2].vals[0] - floor();
+      document.getElementById('mB').innerHTML = '<div class="k">Worked out over 20 meetings</div><div class="eq">' +
+        tex(`\\begin{aligned} \\text{updating: } \\textstyle\\sum_{n=0}^{19}\\big(\\mathcal{L}_n - H_2(c)\\big) &= \\mathbf{${exS.toFixed(3)}}\\ \\text{bits}\\\\ &\\le \\mathbb{E}\\Big[\\log_2\\tfrac{1}{\\pi(t)}\\Big] = ${bound.toFixed(3)}\\ \\text{bits} \\quad(\\text{for any number of meetings})\\\\ \\text{rigid: } \\textstyle\\sum_{n=0}^{19}\\big(\\mathcal{L}_n - H_2(c)\\big) &= 20 \\times ${perMeet.toFixed(3)} = \\mathbf{${exR.toFixed(2)}}\\ \\text{bits}\\\\ &\\quad + ${perMeet.toFixed(3)}\\ \\text{bits every meeting after that, forever} \\end{aligned}`) + '</div>';
+    }
+
+    function render(){
+      document.getElementById('aD1').textContent = pc(.5 + st.d/2); document.getElementById('aD2').textContent = pc(.5 - st.d/2);
+      document.getElementById('aS1').textContent = pc(.5 + st.s/2); document.getElementById('aS2').textContent = pc(.5 - st.s/2);
+      document.getElementById('aC1').textContent = pc(st.c);
+      drawA(); drawB();
+    }
+    const aD = document.getElementById('aD'), aS = document.getElementById('aS'), aC = document.getElementById('aC');
+    aD.addEventListener('input', () => { st.d = +aD.value/100; render(); });
+    aS.addEventListener('input', () => { st.s = +aS.value/100; render(); });
+    aC.addEventListener('input', () => { st.c = +aC.value/100; render(); });
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+    render();
+  })();
+
+})();
+</script>
+</body>
+</html>
