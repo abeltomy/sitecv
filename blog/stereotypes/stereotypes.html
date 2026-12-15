@@ -91,12 +91,19 @@
   .ends b{ color:var(--fg); }
 
 
-  /* Order colours: light set, dark set, following the site's dark mode and invert button. */
-  :root{ --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c8:#ec4647; }
-  :root.inverted{ --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c8:#eb6263; }
-  @media (prefers-color-scheme:dark){ :root:not(.inverted){ --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c8:#eb6263; } :root.inverted{ --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c8:#ec4647; } }
+  /* Order colours, from pizza toppings (tomato, salami, pineapple, mushroom, cheddar, basil, BBQ sauce, red onion): light set, dark set, following the site's dark mode and invert button. */
+  :root{ --c1:#d64933; --c2:#8c2f39; --c3:#e9b62e; --c4:#a08a74; --c5:#e07b2a; --c6:#4f8f3a; --c7:#5e3b24; --c8:#7d4b8a; }
+  :root.inverted{ --c1:#e45a44; --c2:#b04450; --c3:#f0c140; --c4:#b39e88; --c5:#ec8a3a; --c6:#62a54b; --c7:#8a5a3a; --c8:#9a68a8; }
+  @media (prefers-color-scheme:dark){ :root:not(.inverted){ --c1:#e45a44; --c2:#b04450; --c3:#f0c140; --c4:#b39e88; --c5:#ec8a3a; --c6:#62a54b; --c7:#8a5a3a; --c8:#9a68a8; } :root.inverted{ --c1:#d64933; --c2:#8c2f39; --c3:#e9b62e; --c4:#a08a74; --c5:#e07b2a; --c6:#4f8f3a; --c7:#5e3b24; --c8:#7d4b8a; } }
   svg text.ptxt{ pointer-events:none; paint-order:stroke; stroke:rgba(0,0,0,.42); stroke-width:3px; stroke-linejoin:round; fill:#fff; }
   svg text.ptxt.b{ font-weight:700; }
+
+  /* Figure T: laminar vs turbulent */
+  .flows{ display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+  @media (max-width:620px){ .flows{ grid-template-columns:1fr; } }
+  .flows .ft{ font-weight:700; font-size:.95rem; margin:0 0 .35rem; }
+  .flows .outs{ grid-template-columns:1fr 1fr; }
+  .flows .out .v{ font-size:1.15rem; }
 </style>
 </head>
 <body>
@@ -112,25 +119,25 @@
 
 <h1>What’s the Cost of Being Politically Correct? Stereotypes, in Bits</h1>
 <p class="post-date">15 Dec 2026</p>
-<nav class="toc"><a href="#surprise">Surprise</a> · <a href="#generalizing">Generalizing</a> · <a href="#stereotyping">Stereotyping</a> · <a href="#context">The third person</a></nav>
+<nav class="toc"><a href="#surprise">Surprise</a> · <a href="#generalizing">Generalizing</a> · <a href="#stereotyping">Stereotyping</a> · <a href="#context">The third person</a> · <a href="#turbulent">Turbulence</a></nav>
 
 <hr>
 
 <h3 class="kicker">Compression is intelligence.</h3>
-<p class="big-sub">To predict something well is to describe it in fewer bits. A mind that compresses the world well understands it. A mind that compresses it badly holds stereotypes.</p>
+<p class="big-sub">To predict well is to describe in fewer bits. Compress the world well and you understand it. Compress it badly and you hold stereotypes.</p>
 
-<p>Your brain has a storage problem. It meets thousands of people and cannot keep a separate model of each one, so it compresses. It sorts people into groups and predicts from the group.</p>
-<p><b>The short version:</b> a fair generalization lowers your uncertainty by exactly as much as the group really tells you, which is usually very little. A stereotype lowers how uncertain you <i>feel</i> by far more than that, and the difference is charged to you every time you meet an actual human being. Talking to the person lowers uncertainty for real, and quickly makes the group almost irrelevant.</p>
+<p>Your brain meets thousands of people and can't model each one, so it compresses: it sorts people into groups and predicts from the group.</p>
+<p><b>The short version:</b> a fair generalization lowers your uncertainty by exactly what the group tells you, usually very little. A stereotype lowers how uncertain you <i>feel</i> by far more, and you pay the difference every time you meet a real person. Talking to them is what actually works.</p>
 
 <hr>
 
 <h2 id="surprise">Surprise has a price</h2>
-<p>One curve is all the information theory this page needs. Something that happens with probability <i>p</i> takes −log₂ <i>p</i> bits to describe. Common things are cheap. Rare things are expensive, and the price climbs steeply as they get rarer.</p>
+<p>One curve is all the theory this page needs. Something with probability <i>p</i> costs −log₂ <i>p</i> bits to describe. Common things are cheap; rare things get expensive fast.</p>
 
 <!-- ───── Figure L: bits vs probability ───── -->
 <figure id="figL">
   <h3>How many bits a surprise costs</h3>
-  <p class="sub">Read it the other way round and it is an exponential: every extra bit halves how likely the thing was. Drag along the curve.</p>
+  <p class="sub">Every extra bit halves how likely the thing was. Drag along the curve.</p>
   <div class="controls" data-group="scaleL">
     <button data-v="lin" aria-pressed="true">Linear</button>
     <button data-v="log">Log scale</button>
@@ -148,12 +155,12 @@
   <div class="tip" id="tipL"></div>
 </figure>
 
-<p>Now average that cost over everything that can happen, weighting each outcome by how often it happens. That average is <b>entropy</b>. It measures how spread out your uncertainty is.</p>
+<p>Average that cost over everything that can happen, weighted by how often, and you get <b>entropy</b>: how spread out your uncertainty is.</p>
 
 <!-- ───── Figure E: probability as area ───── -->
 <figure id="figE">
   <h3>Probability as area</h3>
-  <p class="sub">What will a stranger order? Each block's area, and each slice of the pizza, is its probability. Each order keeps its colour in the blocks, the pizza and the entropy bar. Drag up on a block to make that order more likely, or down to make it rarer. Or squeeze them all with the slider.</p>
+  <p class="sub">What will a stranger order? Each block's area, and each slice, is its probability. Drag a block up or down, or use the sliders.</p>
   <div class="controls" data-group="presetE">
     <button data-v="even">Assume nothing</button>
     <button data-v="two">Two favourites</button>
@@ -161,6 +168,8 @@
     <button data-v="sure">Full stereotype</button>
   </div>
   <svg id="svgE" viewBox="0 0 640 336" role="img" aria-label="Treemap blocks and pizza slices sized by probability, and a bar showing each order's contribution to entropy"></svg>
+  <div class="slider">Number of options on the menu: <b class="num" id="nElab">8</b>
+    <input type="range" id="nE" min="2" max="8" step="1" value="8" aria-label="Number of pizzas on the menu"></div>
   <div class="slider">Your stance: <b id="tElab"></b>
     <input type="range" id="tE" min="0" max="100" step="1" value="100" aria-label="From stereotyping to politically correct">
     <div class="ends"><span>← <b>Stereotyping</b><br><small>assume they all order the same</small></span><span style="text-align:right"><b>Politically correct</b> →<br><small>assume nothing about anyone</small></span></div></div>
@@ -171,33 +180,33 @@
     <div class="out"><div class="k">Brain storage for 100 strangers' orders</div><div class="v" id="oEd"></div></div>
   </div>
   <div class="math" id="mE"></div>
-  <figcaption>H = Σ p·log₂(1/p): each order's probability times its cost in bits. The lower bar stacks those products, so its length is the entropy. With 8 options the maximum is log₂ 8 = 3 bits, reached only when every block (and every slice) is the same size. Orders are illustrative. Kebab pizza is a real thing in Sweden.</figcaption>
+  <figcaption>H = Σ p·log₂(1/p): each order's probability times its cost in bits. The lower bar stacks those products, so its length is the entropy. With <span id="nE1">8</span> options the maximum is log₂ <span id="nE2">8</span> <span id="nE3">= 3 bits</span>, reached only when every block (and every slice) is the same size. Orders are illustrative. Kebab pizza is a real thing in Sweden.</figcaption>
   <div class="tip" id="tipE"></div>
 </figure>
 
-<p><b>In working terms:</b> the evenly spread end is the politically correct one, in the literal information-theory sense. It assumes nothing about who orders what, so it carries the most entropy and the biggest memory bill: about 300 bits to remember a hundred strangers' orders. Every assumption you add pushes the boxes into a corner. Entropy drops, and so does the bill. At the stereotyping end you can “remember” a hundred strangers in a handful of bits, because you've decided they're all margherita people. That is why stereotypes are so tempting. They are cheap to store and cheap to run, like a zip file of humanity.</p>
-<p><b>The catch:</b> neither end of the slider is automatically right. Assuming nothing is the honest stance when you really know nothing; that is Jaynes' maximum-entropy principle. Squeezing the boxes is fine exactly as far as the world itself is squeezed. Squeeze further and you are not saving bits, you are borrowing them. The next sections show the interest.</p>
+<p><b>In working terms:</b> the evenly spread end is the politically correct one. It assumes nothing, so it has the most entropy and the biggest memory bill: about 300 bits for a hundred strangers' orders. At the stereotyping end a handful of bits will do, because you've decided they're all margherita people. That's the appeal: stereotypes are cheap to store and run, like a zip file of humanity.</p>
+<p><b>The catch:</b> neither end is automatically right. Assuming nothing is honest when you know nothing (Jaynes' maximum-entropy principle). Squeezing is fine exactly as far as the world is squeezed. Squeeze further and you are borrowing bits, not saving them. The next sections show the interest.</p>
 
 
 
 <hr>
 
 <h2 id="generalizing">Generalizing: context that pays rent</h2>
-<p>Real predictions come with context: the words already said, yesterday's weather, the person in front of you covered in cat hair. Context is information, and information has a price tag.</p>
-<p><b>The rule:</b> on average, knowing <i>C</i> can only lower your uncertainty about <i>X</i>: <i>H</i>(<i>X</i> | <i>C</i>) ≤ <i>H</i>(<i>X</i>). The drop is the <b>mutual information</b>, <i>I</i>(<i>X</i>;<i>C</i>) = <i>H</i>(<i>X</i>) − <i>H</i>(<i>X</i> | <i>C</i>). It is how many bits <i>C</i> really tells you about <i>X</i>.</p>
-<p><b>An example:</b> in English a q is almost always followed by a u, so that u is basically a freeloader. Letter frequencies alone give about 4.1 bits per letter. With all the preceding text as context, Shannon estimated about 1 (he measured it by having his wife guess the next letter). A lot of context removes a lot of entropy. That is why you can finish your friends' sentences, and why they hate it.</p>
-<p>A group label is context too. If cat people really are a bit likelier to want pineapple, then knowing someone is a cat person lowers your uncertainty a little: by exactly <i>I</i>(<i>X</i>;<i>G</i>) bits. That is a <b>fair generalization</b>. It is honest compression: it never claims more than the data supports. The trouble starts when it does.</p>
+<p>Real predictions come with context: the words already said, yesterday's weather, the person in front of you covered in cat hair.</p>
+<p><b>The rule:</b> on average, context <i>C</i> can only lower your uncertainty about <i>X</i>: <i>H</i>(<i>X</i> | <i>C</i>) ≤ <i>H</i>(<i>X</i>). The drop is the <b>mutual information</b> <i>I</i>(<i>X</i>;<i>C</i>): how many bits <i>C</i> really tells you.</p>
+<p><b>An example:</b> after a q, the u is a freeloader. Letter frequencies alone give about 4.1 bits per letter; with all the preceding text, Shannon estimated about 1 (he measured it by having his wife guess the next letter). That is why you can finish your friends' sentences, and why they hate it.</p>
+<p>A group label is context too. If cat people really are a bit likelier to want pineapple, knowing someone has a cat saves exactly <i>I</i>(<i>X</i>;<i>G</i>) bits. That is a <b>fair generalization</b>: honest compression. The trouble starts when it claims more.</p>
 
 <hr>
 
 <h2 id="stereotyping">Stereotyping: certainty on credit</h2>
-<p>A stereotype is a generalization pushed past the data. It is lossy compression with the loss hidden. That is why it is attractive: a sharper rule makes people feel predictable and saves thinking, the scarcest resource on earth. In bits, it lowers the entropy of your own beliefs. But people do not consult your beliefs before ordering pizza, so the bill arrives as cross-entropy.</p>
-<p><b>The setup:</b> group A is cat people and group B is dog people. Within each group, people differ. Some are pineapple-leaners and some are not, and cat people have only slightly more pineapple-leaners than dog people. Four observers meet a stranger and predict whether they'll order the Hawaiian.</p>
+<p>A stereotype is a generalization pushed past the data: lossy compression with the loss hidden. It lowers the entropy of your own beliefs, but people do not consult your beliefs before ordering pizza, so the bill arrives as cross-entropy.</p>
+<p><b>The setup:</b> cat people (A) have only slightly more pineapple-leaners than dog people (B). Four observers meet a stranger and predict whether they'll order the Hawaiian.</p>
 
 <!-- ───── Figure A: felt vs real ───── -->
 <figure id="figA">
   <h3>Felt certainty vs real cost</h3>
-  <p class="sub">Grey is how uncertain each observer feels: the entropy of their own prediction. Orange is what they actually pay: the cross-entropy against what people really order.</p>
+  <p class="sub">Grey is how uncertain each observer feels. Orange is what they actually pay.</p>
   <div class="legend"><span><i class="sq" style="background:var(--grey)"></i>Felt uncertainty, H(Q)</span><span><i class="sq" style="background:var(--orange)"></i>Real cost, H(P, Q)</span><span><i class="dash"></i>A coin flip, 1 bit</span></div>
   <svg id="svgA" viewBox="0 0 640 300" role="img" aria-label="Felt uncertainty and real cost in bits for four observers"></svg>
   <div class="slider">Real difference: pineapple-leaners are <b class="num" id="aD1"></b> of cat people (A) and <b class="num" id="aD2"></b> of dog people (B)
@@ -217,11 +226,11 @@
   <div class="tip" id="tipA"></div>
 </figure>
 
-<p><b>The lesson:</b> the stereotyper is the only observer whose bars split apart. It has the shortest grey bar of anyone meeting a stranger, and the tallest orange one. It feels like a psychic and performs worse than a coin. The fair generalizer barely moves from 1 bit, because whether you own a cat or a dog says almost nothing about your pizza. Real certainty sits on the far right, and the only way to get there is the radical act of talking to the person.</p>
+<p><b>The lesson:</b> only the stereotyper's bars split apart: the shortest grey bar and the tallest orange one. It feels like a psychic and performs worse than a coin. The fair generalizer barely moves from 1 bit, because pets say almost nothing about pizza. Real certainty sits on the far right, and the only way there is the radical act of talking to the person.</p>
 
 <figure id="figS">
   <h3>Where a generalization becomes a stereotype</h3>
-  <p class="sub">A simpler setup: pineapple rates differ a little between cat people (A) and dog people (B). Slide the gap the believer has learned. Up to the break-even point the belief still beats ignoring pets entirely. Past it, the belief is a stereotype.</p>
+  <p class="sub">Pineapple rates differ a little between cat people (A) and dog people (B). Slide the gap the believer has learned: up to the break-even point it still beats ignoring pets. Past it, it is a stereotype.</p>
   <div class="controls" data-group="presetS">
     <button data-v="ignore">Ignore the group</button>
     <button data-v="real">Believe the real gap</button>
@@ -244,18 +253,18 @@
   <div class="tip" id="tipS"></div>
 </figure>
 
-<p><b>The line, drawn precisely:</b> a generalization pays for itself only while its error, in bits, is smaller than the information the group really carries. Pets carry about a thousandth of a bit about pizza, so the room for error is one thousandth of a bit. Most stereotypes blow through that budget before lunch.</p>
+<p><b>The line, drawn precisely:</b> a generalization pays for itself only while its error, in bits, is smaller than what the group really carries. Pets carry about a thousandth of a bit about pizza. Most stereotypes blow through that budget before lunch.</p>
 
 <hr>
 
 <h2 id="context">Why do friends stereotype the person who isn't in the room?</h2>
-<p>Because of context. Friends have years of it about each other, so nobody in the room gets reduced to a label. The third person, the one being talked about, is the opposite: all you have is their group. With no individual context, the label is the only thing left to predict from, so the stereotype does all the work. The fix is the same as everywhere else on this page: more context about the person. Here is how fast that works.</p>
-<p>Now the stranger stops being a stranger. You share a pizza, then another. Each meeting adds context about the <i>person</i>, not their pet. Every observer updates with Bayes' rule, except one, who has seen this person order pineapple eleven times and still insists it is a phase.</p>
+<p>Because of context. Friends have years of it about each other, but the absent third person has only a label, so the stereotype does all the work. The fix is more context about the person. Here is how fast that works.</p>
+<p>Share a pizza, then another. Each meeting adds context about the <i>person</i>, not their pet. Every observer updates with Bayes' rule, except one, who has seen this person order pineapple eleven times and still insists it is a phase.</p>
 
 <!-- ───── Figure B: more context ───── -->
 <figure id="figB">
   <h3>Meeting the same person again and again</h3>
-  <p class="sub">Average cost of predicting someone's next order after you've watched n of their earlier ones. Uses the settings above.</p>
+  <p class="sub">Cost of predicting someone's next order after watching n earlier ones. Uses the settings above.</p>
   <div class="legend"><span><i style="background:var(--blue)"></i>Fair generalizer, updates</span><span><i style="background:var(--orange)"></i>Stereotyper, updates</span><span><i class="dash" style="background:repeating-linear-gradient(90deg,var(--orange) 0 4px,transparent 4px 7px)!important"></i>Stereotyper, never updates</span><span><i class="dash"></i>Actually knows them</span></div>
   <svg id="svgB" viewBox="0 0 640 290" role="img" aria-label="Prediction cost in bits against number of meetings for four observers"></svg>
   <div class="outs">
@@ -268,8 +277,43 @@
   <div class="tip" id="tipB"></div>
 </figure>
 
-<p><b>The lesson, part one:</b> individual context swamps group context. A few pizzas in, the fair generalizer and the updating stereotyper agree. Once you know who someone is, their pet adds exactly nothing: in this model <i>I</i>(<i>X</i>;<i>G</i> | <i>T</i>) = 0. Information theory, it turns out, endorses getting to know people.</p>
-<p><b>Part two:</b> a stereotype held loosely has a bounded cost. Over all meetings, ever, it can cost at most log₂(1/prior) extra bits. A stereotype held rigidly pays its KL divergence again at every meeting, forever, like a subscription you forgot to cancel. Having a prior is fine. Everyone starts somewhere. Refusing to update it is where the cost comes from.</p>
+<p><b>The lesson, part one:</b> individual context swamps group context. A few pizzas in, the fair generalizer and the updating stereotyper agree. Once you know someone, their pet adds exactly nothing: <i>I</i>(<i>X</i>;<i>G</i> | <i>T</i>) = 0. Information theory, it turns out, endorses getting to know people.</p>
+<p><b>Part two:</b> a stereotype held loosely costs at most log₂(1/prior) extra bits, ever. Held rigidly, it pays its KL divergence at every meeting, forever, like a subscription you forgot to cancel. Having a prior is fine. Refusing to update it is where the cost comes from.</p>
+
+<hr>
+
+<h2 id="turbulent">People are turbulent</h2>
+<p>My colleague Tobias, a CFD modeler, pointed out: turbulent flow carries far more information than laminar flow.</p>
+
+<!-- ───── Figure T: laminar vs turbulent ───── -->
+<figure id="figT">
+  <h3>The same pipe, as a matrix of numbers</h3>
+  <p class="sub">Each cell is a flow speed, 1 to 8. Hover to see it.</p>
+  <div class="flows">
+    <div>
+      <div class="ft">Laminar, Re ≈ 1,000</div>
+      <svg id="svgT0" role="img" aria-label="Laminar flow as a matrix: every row has one constant speed"></svg>
+      <div class="outs">
+        <div class="out"><div class="k">Bits per cell, knowing the cell upstream</div><div class="v blue" id="oT0b"></div></div>
+        <div class="out"><div class="k">Whole matrix</div><div class="v orange" id="oT0c"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="ft" id="tTlab"></div>
+      <svg id="svgT1" role="img" aria-label="The right-hand flow as a matrix, from laminar to turbulent"></svg>
+      <div class="outs">
+        <div class="out"><div class="k">Bits per cell, knowing the cell upstream</div><div class="v blue" id="oT1b"></div></div>
+        <div class="out"><div class="k">Whole matrix</div><div class="v orange" id="oT1c"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="slider">Right-hand flow: Reynolds number ≈ <b class="num" id="reLab"></b>
+    <input type="range" id="tT" min="0" max="100" step="1" value="70" aria-label="Reynolds number of the right-hand flow"></div>
+  <figcaption>Illustrative flows. Pipes usually turn turbulent at Re ≈ 2,300–4,000.</figcaption>
+  <div class="tip" id="tipT"></div>
+</figure>
+
+<p><b>How it connects:</b> laminar flow is a stereotype that happens to be true: one cell gives you the whole row. Turbulent flow is people: you have to measure every eddy.</p>
 
 <script>
 (() => {
@@ -393,27 +437,33 @@
   /* ───────── Figure E: probability as area (treemap + pizza + entropy bar) ───────── */
   (() => {
     const svg = document.getElementById('svgE'), fig = document.getElementById('figE'), tip = document.getElementById('tipE');
-    const slider = document.getElementById('tE');
-    const names = ['margherita', 'pepperoni', 'pineapple', 'mushroom', 'four cheese', 'veggie', 'BBQ chicken', 'kebab pizza'];
-    const N = names.length, HMAX = log2(N), MIN = 0.003;
+    const slider = document.getElementById('tE'), optsIn = document.getElementById('nE');
+    const MENU = ['margherita', 'pepperoni', 'pineapple', 'mushroom', 'four cheese', 'veggie', 'BBQ chicken', 'kebab pizza'];
+    // the options slider picks how many of MENU are on offer; N and HMAX follow it
+    let names = MENU.slice(), N = names.length, HMAX = Math.log2(N);
+    const MIN = 0.003;
+    const fmtMax = () => Number.isInteger(HMAX) ? String(HMAX) : HMAX.toFixed(2);
+    const maxBits = () => `${fmtMax()} bit${HMAX === 1 ? '' : 's'}`;
     const col = i => `var(--c${i+1})`;
     const norm = a => { const t = a.reduce((x, y) => x + y, 0); return a.map(v => v / t); };
     const fromT = t => norm(names.map((_, i) => Math.exp(-4 * (1 - t) * (1 - t) * i)));
-    const presets = {
+    // presets for the first N pizzas; with all 8 they are the original numbers
+    const presetsFor = () => ({
       even: Array(N).fill(1/N),
-      two:  norm([.42, .42, .03, .03, .03, .03, .02, .02]),
+      two:  norm([.42, .42, .03, .03, .03, .03, .02, .02].slice(0, N)),
       lop:  fromT(0.35),
-      sure: norm([.979, .003, .003, .003, .003, .003, .003, .003]),
-    };
+      sure: norm([.979, .003, .003, .003, .003, .003, .003, .003].slice(0, N)),
+    });
+    let presets = presetsFor();
     let P = presets.even.slice(), shown = P.slice(), anim = 0, drag = null;
     const W = 640, x0 = 12, Rr = 98, pcx = W - 12 - Rr, yB = 8, hB = 200, pcy = yB + hB/2;
     const tmW = pcx - Rr - 28 - x0, bw = W - 24, yE = 268, hE = 24;
     const H = p => p.reduce((a, q) => a + (q > 0 ? -q*log2(q) : 0), 0);
 
-    // ordered binary treemap: fixed split structure (4|4, 2|2, 1|1) keeps blocks in place while they resize
+    // ordered binary treemap: fixed split structure (halves, then halves of halves) keeps blocks in place while they resize
     function treemap(idx, p, x, y, w, h, out){
       if (idx.length === 1) { out[idx[0]] = {x, y, w, h}; return out; }
-      const mid = idx.length / 2, L = idx.slice(0, mid), Rg = idx.slice(mid);
+      const mid = Math.floor(idx.length / 2), L = idx.slice(0, mid), Rg = idx.slice(mid);
       const sL = L.reduce((a, i) => a + p[i], 0), sR = Rg.reduce((a, i) => a + p[i], 0), f = sL / (sL + sR);
       if (w >= h) { treemap(L, p, x, y, w*f, h, out); treemap(Rg, p, x + w*f, y, w*(1-f), h, out); }
       else        { treemap(L, p, x, y, w, h*f, out); treemap(Rg, p, x, y + h*f, w, h*(1-f), out); }
@@ -475,10 +525,15 @@
         }
         acc += w;
       });
-      [0, 1, 2, 3].forEach(t => {
-        const x = x0 + t / HMAX * bw;
+      // a tick at each whole bit, and the maximum, log2 N, at the right-hand end
+      const ticks = [...Array(Math.floor(HMAX) + 1).keys()];
+      if (!Number.isInteger(HMAX)) ticks.push(HMAX);
+      const room = narrow ? 200 : 130;
+      ticks.forEach(t => {
+        const x = x0 + t / HMAX * bw, isMax = t === HMAX;
         S('line', {x1:x, x2:x, y1:yE + hE, y2:yE + hE + 5, stroke:'var(--axis)'}, g);
-        S('text', {x, y:yE + hE + 19, 'text-anchor': t === 0 ? 'start' : t === 3 ? 'end' : 'middle'}, g).textContent = t === 3 ? '3 bits (max)' : t + (t === 1 ? ' bit' : ' bits');
+        if (!isMax && (HMAX - t) / HMAX * bw < room) return;   // too close to the max label
+        S('text', {x, y:yE + hE + 19, 'text-anchor': t === 0 ? 'start' : isMax ? 'end' : 'middle'}, g).textContent = isMax ? `${maxBits()} (max)` : t + (t === 1 ? ' bit' : ' bits');
       });
       const xh = x0 + H(p) / HMAX * bw;
       S('line', {x1:xh, x2:xh, y1:yE - 4, y2:yE + hE + 4, stroke:'var(--fg)', 'stroke-width':2}, g);
@@ -510,20 +565,35 @@
     }
     function readouts(){
       const h = H(P), top = P.indexOf(Math.max(...P)), tied = Math.max(...P) - Math.min(...P) < 1e-3;
-      document.getElementById('oEa').textContent = `${h.toFixed(2)} of 3 bits`;
+      document.getElementById('oEa').textContent = `${h.toFixed(2)} of ${maxBits()}`;
       document.getElementById('oEb').textContent = tied ? `all tied, ${pct(P[0])} each` : `${names[top]}, ${pct(P[top])}`;
       const n = Math.pow(2, h);
       document.getElementById('oEc').textContent = `${n < 10 ? n.toFixed(1) : Math.round(n)} orders`;
       document.getElementById('oEd').textContent = `≈ ${Math.round(100*h)} bits`;
-      document.getElementById('tElab').textContent = h > 2.95 ? 'politically correct: assuming nothing (maximum entropy)' : h > 2.2 ? 'a few assumptions' : h > 1.2 ? 'leaning on stereotypes' : h > 0.4 ? 'mostly stereotyping' : 'full stereotype: everyone orders the same';
+      const r = h / HMAX;   // same cut-offs as before, as a share of the maximum (2.95 of 3 bits, 2.2, 1.2, 0.4)
+      document.getElementById('tElab').textContent = r > 2.95/3 ? 'politically correct: assuming nothing (maximum entropy)' : r > 2.2/3 ? 'a few assumptions' : r > 1.2/3 ? 'leaning on stereotypes' : r > 0.4/3 ? 'mostly stereotyping' : 'full stereotype: everyone orders the same';
+      document.getElementById('nElab').textContent = N;
+      document.getElementById('nE1').textContent = N;
+      document.getElementById('nE2').textContent = N;
+      const eqMax = `${Number.isInteger(HMAX) ? '=' : '≈'} ${fmtMax()}`;
+      document.getElementById('nE3').textContent = `${eqMax} bit${HMAX === 1 ? '' : 's'}`;
       const terms = P.map(q => `${q < 0.01 ? q.toFixed(3) : n2(q)}\\cdot${(-log2(q)).toFixed(1)}`);
+      const rows = [];
+      for (let k = 0; k < terms.length; k += 4) rows.push(terms.slice(k, k + 4).join(' + '));
       document.getElementById('mE').innerHTML = '<div class="k">Worked out: probability × bits, for each order</div><div class="eq">' +
-        tex(`\\begin{aligned} H &= \\textstyle\\sum_x p(x)\\log_2\\frac{1}{p(x)}\\\\ &= ${terms.slice(0, 4).join(' + ')}\\\\ &\\quad + ${terms.slice(4).join(' + ')}\\\\ &= \\mathbf{${h.toFixed(3)}}\\ \\text{bits} \\le \\log_2 8 = 3 \\end{aligned}`) +
+        tex(`\\begin{aligned} H &= \\textstyle\\sum_x p(x)\\log_2\\frac{1}{p(x)}\\\\ &= ${rows[0]}${rows.slice(1).map(row => `\\\\ &\\quad + ${row}`).join('')}\\\\ &= \\mathbf{${h.toFixed(3)}}\\ \\text{bits} \\le \\log_2 ${N} ${Number.isInteger(HMAX) ? '=' : '\\approx'} ${fmtMax()} \\end{aligned}`) +
         tex(`\\text{storage for 100 strangers} \\approx 100 \\times H = 100 \\times ${h.toFixed(3)} = ${Math.round(100*h)}\\ \\text{bits}`) + '</div>';
     }
     function setP(p, animate){ P = p.slice(); readouts(); animate ? animateTo(P) : (shown = P.slice(), draw(P)); }
     const mark = toggles('presetE', v => { if (v === 'even') slider.value = 100; setP(presets[v], true); });
     slider.addEventListener('input', () => { mark(+slider.value === 100 ? 'even' : null); setP(fromT(+slider.value / 100), false); });
+    // change the menu: keep the chosen preset if one is on, otherwise keep the stance
+    optsIn.addEventListener('input', () => {
+      N = +optsIn.value; names = MENU.slice(0, N); HMAX = Math.log2(N); presets = presetsFor();
+      anim++; drag = null;
+      const on = document.querySelector('[data-group="presetE"] button[aria-pressed="true"]');
+      setP(on ? presets[on.dataset.v] : fromT(+slider.value / 100), false);
+    });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => draw(shown), 150); });
     mark('even'); setP(presets.even, false);
   })();
@@ -762,6 +832,88 @@
     aS.addEventListener('input', () => { st.s = +aS.value/100; render(); });
     aC.addEventListener('input', () => { st.c = +aC.value/100; render(); });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+    render();
+  })();
+
+  /* ───────── Figure T: laminar vs turbulent flow as a matrix ───────── */
+  (() => {
+    const fig = document.getElementById('figT'), tip = document.getElementById('tipT'), slider = document.getElementById('tT');
+    const COLS = 60, ROWS = 24, LV = 8, CW = 5, UMAX = 1.1;
+    const ramp = ['#e3eefa', '#c2dbf4', '#9dc4ec', '#76abe3', '#4f91d9', '#3377c4', '#255e9f', '#1a4577'];
+    // seeded random numbers, so the eddies look the same on every visit
+    let seed = 7;
+    const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    // eddies of many sizes: amplitude k^(-5/6), so energy falls off as k^(-5/3)
+    const modes = [];
+    for (let i = 0; i < 160; i++) {
+      const k = 1 + rnd() * 15, th = rnd() * 2 * Math.PI;
+      modes.push({kx: k * Math.cos(th), ky: k * Math.sin(th), ph: rnd() * 2 * Math.PI, a: Math.pow(k, -5/6)});
+    }
+    // each eddy's pattern over the grid, computed once
+    const waves = modes.map(m => { const w = new Float32Array(ROWS * COLS);
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+        w[r*COLS + c] = m.a * Math.cos(m.kx * (c + .5) / ROWS * Math.PI + m.ky * (r + .5) / ROWS * Math.PI + m.ph);
+      return w; });
+
+    // s = 0 laminar, s = 1 fully turbulent; kmax = size of the smallest eddies (they shrink as Re grows)
+    function field(s, kmax){
+      const raw = new Float32Array(ROWS * COLS);
+      modes.forEach((m, j) => { if (Math.hypot(m.kx, m.ky) <= kmax) { const w = waves[j]; for (let k = 0; k < raw.length; k++) raw[k] += w[k]; } });
+      let ss = 0; for (const v of raw) ss += v * v;
+      const rms = Math.sqrt(ss / raw.length) || 1;
+      const out = [];
+      for (let r = 0; r < ROWS; r++) {
+        const y = (r + .5) / ROWS, lam = 4 * y * (1 - y), turb = Math.pow(1 - Math.abs(2*y - 1), 1/7);
+        const mean = (1 - s) * lam + s * turb, wall = Math.sqrt(Math.sin(Math.PI * y));
+        for (let c = 0; c < COLS; c++) {
+          const u = mean + s * 0.24 * wall * raw[r*COLS + c] / rms;
+          out.push(Math.max(0, Math.min(LV - 1, Math.floor(u / UMAX * LV))));
+        }
+      }
+      return out;
+    }
+    const ent = counts => { const n = counts.reduce((a, b) => a + b, 0); return counts.reduce((h, k) => h + (k ? -k/n * log2(k/n) : 0), 0); };
+    function stats(L){
+      const hist = Array(LV).fill(0), joint = Array(LV*LV).fill(0), prev = Array(LV).fill(0);
+      L.forEach(v => hist[v]++);
+      for (let r = 0; r < ROWS; r++) for (let c = 1; c < COLS; c++) { const a = L[r*COLS + c - 1], b = L[r*COLS + c]; joint[a*LV + b]++; prev[a]++; }
+      const hx = ent(hist), hc = Math.max(0, ent(joint) - ent(prev));
+      return {hx, hc, total: ROWS * hx + ROWS * (COLS - 1) * hc};
+    }
+    const W = COLS * CW, H = ROWS * CW;
+    function draw(i, L){
+      const svg = document.getElementById('svgT' + i);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H + 4}`);
+      svg.innerHTML = '';
+      const g = S('g', {}, svg);
+      L.forEach((v, k) => S('rect', {x:(k % COLS) * CW, y:2 + Math.floor(k / COLS) * CW, width:CW + .3, height:CW + .3, fill:ramp[v]}, g));
+      S('line', {x1:0, x2:W, y1:1, y2:1, stroke:'var(--fg)', 'stroke-width':2}, g);
+      S('line', {x1:0, x2:W, y1:H + 3, y2:H + 3, stroke:'var(--fg)', 'stroke-width':2}, g);
+      svg.onpointermove = e => {
+        const c = Math.floor(svgX(svg, e) / CW), r = Math.floor((svgY(svg, e) - 2) / CW);
+        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) { tip.style.opacity = 0; return; }
+        const v = L[r*COLS + c];
+        tipAt(tip, fig, svg, (c + .5) * CW, 2 + r * CW,
+          `<span class="sw" style="background:${ramp[v]}"></span>Speed level <b>${v + 1}</b> of ${LV}` + (c ? `<br>Cell upstream: <b>${L[r*COLS + c - 1] + 1}</b>` : '<br>First column: nothing upstream'));
+      };
+      svg.onpointerleave = () => tip.style.opacity = 0;
+      const st = stats(L);
+      document.getElementById(`oT${i}b`).textContent = bits(st.hc);
+      document.getElementById(`oT${i}c`).textContent = `≈ ${Math.round(st.total).toLocaleString('en')} bits`;
+    }
+    function render(){
+      const t = +slider.value / 100, re = 500 * Math.pow(200, t);
+      const s = Math.max(0, Math.min(1, Math.log(re / 2300) / Math.log(4000 / 2300)));
+      const kind = re < 2300 ? 'laminar' : re < 4000 ? 'transitional' : 'turbulent';
+      const reTxt = (re < 10000 ? Math.round(re / 100) * 100 : Math.round(re / 1000) * 1000).toLocaleString('en');
+      document.getElementById('reLab').textContent = `${reTxt} (${kind})`;
+      document.getElementById('tTlab').textContent = `${kind[0].toUpperCase() + kind.slice(1)}, Re ≈ ${reTxt}`;
+      // past the transition, finer and finer eddies appear: smallest size shrinks like Re^(-3/4)
+      const kmax = Math.min(16, 3 * Math.pow(Math.max(re, 2300) / 2300, 0.75));
+      draw(1, field(s, kmax));
+    }
+    draw(0, field(0, 0));
+    slider.addEventListener('input', render);
     render();
   })();
 
